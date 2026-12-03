@@ -2,27 +2,29 @@
 \section{Môi trường và kịch bản kiểm thử}
 Phần mềm được chạy trên Windows 11, Python 3.12.7, NumPy 2.4.4, scikit-learn 1.8.0; mã build dùng PlatformIO 6.2.0. Thời gian đo CPU dùng \code{time.perf_counter()}; lệnh và tuổi bản tin dùng timestamp của PC. Khi chưa có board USB, simulator thay adapter vật lý nhưng vẫn đi qua hàm ingest, command và ack bình thường.
 
-\begin{longtable}{P{1.1cm}P{6.5cm}P{4.2cm}P{2.8cm}}
+\begin{longtable}{|P{1.1cm}|P{6.5cm}|P{4.2cm}|P{2.8cm}|}
 \caption{Kịch bản và phạm vi bằng chứng}\\
-\toprule Mã & Kịch bản & Kết quả mong đợi & Phạm vi \\ \midrule
-K01 & Gói hợp lệ, gói trùng, seq cũ và boot mới & Lưu đúng; bỏ trùng; nhận boot mới & Test phần mềm \\
-K02 & NaN/Inf, độ ẩm ngoài miền, boolean sai kiểu, device lạ & Từ chối và không tạo reading/outbox & Test phần mềm \\
-K03 & 27 $\rightarrow$ 32 $\rightarrow$ 31 $\rightarrow$ 30 °C & Một raised, giữ trạng thái giữa, một cleared & Test phần mềm \\
-K04 & Gửi lệnh, ACK sai ID/giá trị rồi ACK đúng & Giữ pending đến ACK đúng & Test phần mềm \\
-K05 & Không có ACK, ACK muộn, RPC lặp & Timeout không giả thành công; không áp dụng lặp & Test phần mềm \\
-K06 & Publish thất bại và mở lại SQLite & Không mất 1.000 bản tin đã lưu & Benchmark local \\
-K07 & HTTP điều khiển, CSV và cross-origin & 202 pending, xuất events, chặn Origin ngoài & Test HTTP thật \\
-K08 & Serial chia gói, log boot và JSON sai & Ghép dòng, bỏ sai, nhận local command & Transport giả \\
-K09 & Cloud reconnect và RPC đúng payload & Connect child trước telemetry; reply sau ACK & MQTT adapter giả \\
-K10 & Chrome desktop/mobile, bật/tắt mô phỏng & Không lỗi JS, không tràn ngang, có applied & Trình duyệt thật \\
-K11 & Build hai firmware & Thành công, có file nhị phân và thống kê bộ nhớ & Build thật \\
-K12 & Radio, GPIO/quạt và RPC CoreIOT & Đủ ảnh, log, video và số đo lặp & Chưa thực hiện \\
-K13 & RPC ID được dùng lại sau reconnect & Lệnh phiên mới được áp dụng; lặp cùng phiên không tạo lại & Test phần mềm \\
-K14 & Switch web và lệnh RPC đến từ cloud & Cập nhật hai chiều; không phát POST vòng lặp & Chrome; MQTT giả \\
-K15 & Model thật và CSV sai nhãn/miền & Có raised/cleared; dữ liệu sai bị từ chối & Model cố định trên PC \\
-K16 & Dừng/chạy lại gateway & Lệnh lỗi khi dừng; đồng bộ lại sau chạy & Người dùng xác nhận \\
-K17 & Thẻ AI và nguồn dữ liệu trên CoreIOT & Score không âm khớp NORMAL; hiển thị model, ms và simulation & Ảnh lưu ngày 26/11 \\
-\bottomrule
+\hline Mã & Kịch bản & Kết quả mong đợi & Phạm vi \\ \hline
+\endfirsthead
+\hline Mã & Kịch bản & Kết quả mong đợi & Phạm vi \\ \hline
+\endhead
+K01 & Gói hợp lệ, gói trùng, seq cũ và boot mới & Lưu đúng; bỏ trùng; nhận boot mới & Test phần mềm \\ \hline
+K02 & NaN/Inf, độ ẩm ngoài miền, boolean sai kiểu, device lạ & Từ chối và không tạo reading/outbox & Test phần mềm \\ \hline
+K03 & 27 $\rightarrow$ 32 $\rightarrow$ 31 $\rightarrow$ 30 °C & Một raised, giữ trạng thái giữa, một cleared & Test phần mềm \\ \hline
+K04 & Gửi lệnh, ACK sai ID/giá trị rồi ACK đúng & Giữ pending đến ACK đúng & Test phần mềm \\ \hline
+K05 & Không có ACK, ACK muộn, RPC lặp & Timeout không giả thành công; không áp dụng lặp & Test phần mềm \\ \hline
+K06 & Publish thất bại và mở lại SQLite & Không mất 1.000 bản tin đã lưu & Benchmark local \\ \hline
+K07 & HTTP điều khiển, CSV và cross-origin & 202 pending, xuất events, chặn Origin ngoài & Test HTTP thật \\ \hline
+K08 & Serial chia gói, log boot và JSON sai & Ghép dòng, bỏ sai, nhận local command & Transport giả \\ \hline
+K09 & Cloud reconnect và RPC đúng payload & Connect child trước telemetry; reply sau ACK & MQTT adapter giả \\ \hline
+K10 & Chrome desktop/mobile, bật/tắt mô phỏng & Không lỗi JS, không tràn ngang, có applied & Trình duyệt thật \\ \hline
+K11 & Build hai firmware & Thành công, có file nhị phân và thống kê bộ nhớ & Build thật \\ \hline
+K12 & Radio, GPIO/quạt và RPC CoreIOT & Đủ ảnh, log, video và số đo lặp & Chưa thực hiện \\ \hline
+K13 & RPC ID được dùng lại sau reconnect & Lệnh phiên mới được áp dụng; lặp cùng phiên không tạo lại & Test phần mềm \\ \hline
+K14 & Switch web và lệnh RPC đến từ cloud & Cập nhật hai chiều; không phát POST vòng lặp & Chrome; MQTT giả \\ \hline
+K15 & Model thật và CSV sai nhãn/miền & Có raised/cleared; dữ liệu sai bị từ chối & Model cố định trên PC \\ \hline
+K16 & Dừng/chạy lại gateway & Lệnh lỗi khi dừng; đồng bộ lại sau chạy & Người dùng xác nhận \\ \hline
+K17 & Thẻ AI và nguồn dữ liệu trên CoreIOT & Score không âm khớp NORMAL; hiển thị model, ms và simulation & Ảnh lưu ngày 26/11 \\ \hline
 \end{longtable}
 
 Mỗi test dùng database độc lập; clock giả giúp kiểm tra TTL không cần chờ 5 giây. Việc dùng clock/transport giả không đo thời gian truyền mạng. K09 xác nhận cấu trúc và thứ tự gọi adapter, chưa kiểm tra TLS, SUBACK, quyền tài khoản hay schema của CoreIOT đang dùng.
@@ -33,11 +35,10 @@ Mỗi test dùng database độc lập; clock giả giúp kiểm tra TTL không 
 
 \begin{table}[H]\centering
 \caption{Bộ nhớ được trình biên dịch báo cho hai environment}
-\begin{tabular}{l r r r}
-\toprule Role & RAM tĩnh (byte) & Flash chương trình (byte) & Phân vùng ứng dụng (byte) \\ \midrule
-Sensor & 45.392 & 747.613 & 1.310.720 \\
-Bridge & 45.344 & 751.573 & 1.310.720 \\
-\bottomrule
+\begin{tabular}{|l|r|r|r|}
+\hline Role & RAM tĩnh (byte) & Flash chương trình (byte) & Phân vùng ứng dụng (byte) \\ \hline
+Sensor & 45.392 & 747.613 & 1.310.720 \\ \hline
+Bridge & 45.344 & 751.573 & 1.310.720 \\ \hline
 \end{tabular}
 \end{table}
 Các con số trên là mức bộ nhớ build, không phải đỉnh heap/stack khi chạy. Chưa có dữ liệu heap dài hạn, nhiệt độ chip hoặc độ ổn định USB.
@@ -49,12 +50,11 @@ Ngày 26/11, bộ Chrome riêng trong \code{scripts/check_fan_sync.py} kiểm tr
 
 \begin{table}[H]\centering\small
 \caption{Kết quả đo trên PC; đơn vị ms, không phải độ trễ end-to-end}
-\begin{tabular}{P{4.6cm}r r r r r}
-\toprule Phép đo & Số lần & TB & Nhỏ nhất & Lớn nhất & P95 \\ \midrule
-Ingest + commit SQLite & \IngestN & \IngestMean & \IngestMin & \IngestMax & \IngestPNinetyFive \\
-Snapshot trạng thái & \SnapshotN & \SnapshotMean & \SnapshotMin & \SnapshotMax & \SnapshotPNinetyFive \\
-AI một mẫu trên CPU & \InferenceN & \InferenceMean & \InferenceMin & \InferenceMax & \InferencePNinetyFive \\
-\bottomrule
+\begin{tabular}{|P{4.6cm}|r|r|r|r|r|}
+\hline Phép đo & Số lần & TB & Nhỏ nhất & Lớn nhất & P95 \\ \hline
+Ingest + commit SQLite & \IngestN & \IngestMean & \IngestMin & \IngestMax & \IngestPNinetyFive \\ \hline
+Snapshot trạng thái & \SnapshotN & \SnapshotMean & \SnapshotMin & \SnapshotMax & \SnapshotPNinetyFive \\ \hline
+AI một mẫu trên CPU & \InferenceN & \InferenceMean & \InferenceMin & \InferenceMax & \InferencePNinetyFive \\ \hline
 \end{tabular}
 \end{table}
 \begin{figure}[H]\centering
@@ -83,18 +83,20 @@ Những bất thường được sinh cách phân bố bình thường tương �
 \input{chapters/04-ai-evaluation.tex}
 
 \subsection{Kế hoạch đo phần cứng cần bổ sung}
-\begin{longtable}{P{4cm}P{7.2cm}P{3.5cm}}
+\begin{longtable}{|P{4cm}|P{7.2cm}|P{3.5cm}|}
 \caption{Các phép đo thực tế chưa thực hiện, không điền số ước đoán}\\
-\toprule Chỉ số & Cách đo và số lần đề xuất & Mục tiêu / trạng thái \\ \midrule
-Sensor $\rightarrow$ dashboard & 30 lần; đánh dấu mẫu và sự kiện hiển thị bằng cùng clock/trace hoặc quay màn hình có mốc xác định; nêu rõ chu kỳ lấy mẫu/poll. & $<5$ giây; chưa đo \\
-Dashboard $\rightarrow$ ACK & 30 lệnh bật/tắt, lấy thời điểm gửi và nhận ACK cùng PC; thêm quan sát/quay quạt. & $<2$ giây; chưa đo \\
-Mất gói ESP-NOW & Theo từng boot, 1.000 gói ở 1/5/10 m; đối chiếu seq gửi và nhận, ghi vật cản/channel. & Ghi trung bình/min/max; chưa đo \\
-Tầm truyền & Tăng khoảng cách và ghi tỉ lệ nhận, thời gian thử, môi trường; không chỉ nêu một cự ly duy nhất. & Chưa đo \\
-Alert cloud/notification & Ít nhất 10 lần tạo alarm mới; ghi thời điểm phát mẫu, alarm và thông báo nhận. & Chưa đo \\
-Độ chính xác cảm biến & So với thiết bị tham chiếu ở nhiều điều kiện; lặp và ghi độ lệch. & Chưa đo \\
-Ổn định dài hạn & 24 giờ, ngắt USB/mạng có kịch bản, lưu số reboot và hàng đợi. & Chưa chạy \\
-Công suất/OTA & Không có thiết bị đo công suất và không triển khai OTA. & Không báo số liệu \\
-\bottomrule
+\hline Chỉ số & Cách đo và số lần đề xuất & Mục tiêu / trạng thái \\ \hline
+\endfirsthead
+\hline Chỉ số & Cách đo và số lần đề xuất & Mục tiêu / trạng thái \\ \hline
+\endhead
+Sensor $\rightarrow$ dashboard & 30 lần; đánh dấu mẫu và sự kiện hiển thị bằng cùng clock/trace hoặc quay màn hình có mốc xác định; nêu rõ chu kỳ lấy mẫu/poll. & $<5$ giây; chưa đo \\ \hline
+Dashboard $\rightarrow$ ACK & 30 lệnh bật/tắt, lấy thời điểm gửi và nhận ACK cùng PC; thêm quan sát/quay quạt. & $<2$ giây; chưa đo \\ \hline
+Mất gói ESP-NOW & Theo từng boot, 1.000 gói ở 1/5/10 m; đối chiếu seq gửi và nhận, ghi vật cản/channel. & Ghi trung bình/min/max; chưa đo \\ \hline
+Tầm truyền & Tăng khoảng cách và ghi tỉ lệ nhận, thời gian thử, môi trường; không chỉ nêu một cự ly duy nhất. & Chưa đo \\ \hline
+Alert cloud/notification & Ít nhất 10 lần tạo alarm mới; ghi thời điểm phát mẫu, alarm và thông báo nhận. & Chưa đo \\ \hline
+Độ chính xác cảm biến & So với thiết bị tham chiếu ở nhiều điều kiện; lặp và ghi độ lệch. & Chưa đo \\ \hline
+Ổn định dài hạn & 24 giờ, ngắt USB/mạng có kịch bản, lưu số reboot và hàng đợi. & Chưa chạy \\ \hline
+Công suất/OTA & Không có thiết bị đo công suất và không triển khai OTA. & Không báo số liệu \\ \hline
 \end{longtable}
 Tỷ lệ mất gói theo một phiên có thể tính $100(N_{sent}-N_{received,unique})/N_{sent}$. Cần xác định gói đầu/cuối và số gói sender thật sự gửi, không dùng một khoảng sequence bị cắt đầu/cuối tùy ý. Không trộn nhiều boot hoặc tính gói trùng như gói mới.
 

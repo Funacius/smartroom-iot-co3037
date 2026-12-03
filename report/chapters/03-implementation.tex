@@ -26,14 +26,13 @@ Trang yêu cầu Basic Auth; mật khẩu AP, mật khẩu quản trị và khó
 \section{Truyền thông giữa các thiết bị}
 \begin{table}[H]\centering\small
 \caption{Khung ESP-NOW phiên bản 1, tổng cộng 25 byte}
-\begin{tabular}{P{4cm}P{2.3cm}P{8cm}}
-\toprule Trường & Số byte & Ý nghĩa \\ \midrule
-magic, version, type & 2 + 1 + 1 & Nhận diện giao thức; telemetry/command/ACK. \\
-boot, seq & 4 + 4 & Phiên khởi động và số thứ tự telemetry. \\
-commandId & 4 & ID bền từ PC; đi qua bridge không thay đổi. \\
-temperature, humidity & 4 + 4 & Số thực float hai đại lượng. \\
-fan & 1 & Boolean mã hóa thành 0/1. \\
-\bottomrule
+\begin{tabular}{|P{4cm}|P{2.3cm}|P{8cm}|}
+\hline Trường & Số byte & Ý nghĩa \\ \hline
+magic, version, type & 2 + 1 + 1 & Nhận diện giao thức; telemetry/command/ACK. \\ \hline
+boot, seq & 4 + 4 & Phiên khởi động và số thứ tự telemetry. \\ \hline
+commandId & 4 & ID bền từ PC; đi qua bridge không thay đổi. \\ \hline
+temperature, humidity & 4 + 4 & Số thực float hai đại lượng. \\ \hline
+fan & 1 & Boolean mã hóa thành 0/1. \\ \hline
 \end{tabular}
 \end{table}
 Hai board cùng kiến trúc ESP32-S3 nên khung packed dùng định dạng little-endian hiện tại. Nếu bổ sung nền tảng khác cần serialization độc lập endian. Chống trùng tại PC dùng \code{(device,boot,seq)}; trong cùng boot, sequence không tăng sẽ bị bỏ. Boot ID ngẫu nhiên 32 bit có xác suất va chạm, và sequence 32 bit có thể wrap sau thời gian rất dài; phiên bản hiện tại chưa xử lý các trường hợp biên này thành giao thức tổng quát.
@@ -138,16 +137,18 @@ Export xác nhận widget \code{system.single_switch} có Initial state=GET\_TIM
 \subsubsection{Các thẻ AI bổ sung ngày 26/11/2026}
 Sau khi đánh giá AI và sửa đồng bộ switch, nhóm bổ sung các thẻ quan sát trực tiếp kết quả phân tích trên CoreIOT. Người dùng cung cấp ảnh và xác nhận hoàn tất cấu hình trong trao đổi. Tất cả đọc child \code{room-node-01}; Status widget lấy trạng thái bằng \emph{Get time series}, không gọi RPC để lấy trạng thái model. Các tiêu đề dùng tiếng Anh để thống nhất giao diện.
 
-\begin{longtable}{P{3.3cm}P{3.6cm}P{7cm}}
+\begin{longtable}{|P{3.3cm}|P{3.6cm}|P{7cm}|}
 \caption{Các thẻ trên dashboard sau khi bổ sung AI}\label{tab:coreiot-ai-cards}\\
-\toprule Tiêu đề & Widget / key & Ý nghĩa hiển thị \\ \midrule
-AI Availability & Status widget; \code{ai_available} & True: MODEL READY; false: MODEL UNAVAILABLE. Xác nhận model đã nạp, không phải độ chính xác của AI. \\
-Anomaly Score & Value card; \code{anomaly_score} & Score 4 chữ số thập phân, không có đơn vị; giá trị âm được model đánh dấu bất thường. \\
-Anomaly Detection & Status widget; \code{anomaly} & Cờ true: ANOMALY, nền đỏ; false: NORMAL, nền xanh. Export dùng điều kiện On khi kết quả bằng false. \\
-Inference Time & Value card; \code{inference_ms} & Thời gian suy luận trên PC, đơn vị ms; không phải độ trễ sensor--cloud. \\
-Data Source & Value card; \code{data_source} & Hiện simulation để nhận biết dữ liệu sinh; hardware chỉ khi thật sự chạy từ bridge. \\
-Fan & Single Switch; \code{fan} & Đọc trạng thái fan và gửi \code{setFan} boolean; đồng bộ hai chiều đã kiểm tra với node mô phỏng. \\
-\bottomrule
+\hline Tiêu đề & Widget / key & Ý nghĩa hiển thị \\ \hline
+\endfirsthead
+\hline Tiêu đề & Widget / key & Ý nghĩa hiển thị \\ \hline
+\endhead
+AI Availability & Status widget; \code{ai_available} & True: MODEL READY; false: MODEL UNAVAILABLE. Xác nhận model đã nạp, không phải độ chính xác của AI. \\ \hline
+Anomaly Score & Value card; \code{anomaly_score} & Score 4 chữ số thập phân, không có đơn vị; giá trị âm được model đánh dấu bất thường. \\ \hline
+Anomaly Detection & Status widget; \code{anomaly} & Cờ true: ANOMALY, nền đỏ; false: NORMAL, nền xanh. Export dùng điều kiện On khi kết quả bằng false. \\ \hline
+Inference Time & Value card; \code{inference_ms} & Thời gian suy luận trên PC, đơn vị ms; không phải độ trễ sensor--cloud. \\ \hline
+Data Source & Value card; \code{data_source} & Hiện simulation để nhận biết dữ liệu sinh; hardware chỉ khi thật sự chạy từ bridge. \\ \hline
+Fan & Single Switch; \code{fan} & Đọc trạng thái fan và gửi \code{setFan} boolean; đồng bộ hai chiều đã kiểm tra với node mô phỏng. \\ \hline
 \end{longtable}
 
 Ảnh mới đã lưu hiển thị MODEL READY, score 0,2435, NORMAL, inference 6~ms và nguồn simulation; score không âm khớp với trạng thái NORMAL. Hai biểu đồ hiển thị nhiệt độ khoảng 26,1--35,9~°C và độ ẩm 56--64\% trong cửa sổ đang xem; bảng Alarms có các bản ghi SmartRoom Environment đã clear. Biểu tượng score đã đổi từ tam giác cảnh báo đỏ cố định sang biểu tượng thông tin xanh để tránh làm người xem hiểu nhầm mọi score đều là cảnh báo. Đây là một quan sát giao diện, không phải benchmark hoặc phép đo lặp. Người dùng xác nhận đã sửa On/Off; ảnh lưu trực tiếp thể hiện trạng thái normal, chưa là minh chứng riêng cho mọi lần chuyển trạng thái.

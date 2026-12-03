@@ -11,12 +11,11 @@ Nhóm đối chiếu ba hướng triển khai từ tài liệu chính thức. M�
 
 \begin{table}[H]\centering\small
 \caption{So sánh các hướng triển khai trong phạm vi đồ án}
-\begin{tabular}{P{3cm}P{4.2cm}P{3.8cm}P{3.6cm}}
-\toprule Hướng & Điểm phù hợp & Hạn chế trong phạm vi chọn & Cách dùng trong SmartRoom \\ \midrule
-Hiển thị DHT20 tại chỗ & Dễ lắp, dễ kiểm tra số đo & Cần bổ sung lưu sự kiện và điều khiển xa & Kế thừa nguyên lý đọc cảm biến \\
-Node kết nối cloud trực tiếp & Ít tầng trung gian & Mỗi node cần kết nối/token; thiếu PC phân tích cục bộ & Không chọn cho luồng chính \\
-Gateway + dashboard template & Gom dữ liệu và RPC của child; có widget có sẵn & Phải xử lý mất mạng và đồng bộ & Chọn, bổ sung SQLite/ACK/AI \\
-\bottomrule
+\begin{tabular}{|P{3cm}|P{4.2cm}|P{3.8cm}|P{3.6cm}|}
+\hline Hướng & Điểm phù hợp & Hạn chế trong phạm vi chọn & Cách dùng trong SmartRoom \\ \hline
+Hiển thị DHT20 tại chỗ & Dễ lắp, dễ kiểm tra số đo & Cần bổ sung lưu sự kiện và điều khiển xa & Kế thừa nguyên lý đọc cảm biến \\ \hline
+Node kết nối cloud trực tiếp & Ít tầng trung gian & Mỗi node cần kết nối/token; thiếu PC phân tích cục bộ & Không chọn cho luồng chính \\ \hline
+Gateway + dashboard template & Gom dữ liệu và RPC của child; có widget có sẵn & Phải xử lý mất mạng và đồng bộ & Chọn, bổ sung SQLite/ACK/AI \\ \hline
 \end{tabular}
 \end{table}
 
@@ -34,18 +33,20 @@ Mục tiêu tổng quát là xây dựng mô hình IoT hai board có đường t
 \end{enumerate}
 
 \section{Các tính năng đề xuất}
-\begin{longtable}{P{1cm}P{8.2cm}P{3.1cm}P{2cm}}
+\begin{longtable}{|P{1cm}|P{8.2cm}|P{3.1cm}|P{2cm}|}
 \caption{Danh sách tính năng có thể kiểm chứng}\label{tab:features}\\
-\toprule Mã & Mô tả & Thiết bị thực hiện & Ưu tiên \\ \midrule
-F01 & Đo nhiệt độ/độ ẩm mỗi 2 giây; gửi gói có boot ID và sequence qua ESP-NOW. & Node A, node B & Bắt buộc \\
-F02 & Lưu SQLite, hiển thị giá trị/biểu đồ; phát hiện dữ liệu cũ sau 15 giây. & PC gateway & Bắt buộc \\
-F03 & Phát hiện vượt ngưỡng với hysteresis và ghi sự kiện raised/cleared. & PC, CoreIOT & Bắt buộc \\
-F04 & Suy luận bất thường từ hai đại lượng; ghi score và thời gian suy luận. & PC gateway & Nâng cao \\
-F05 & Bật/tắt quạt từ dashboard PC hoặc web bridge; theo dõi pending/applied/failed bằng ACK node. & PC, hai board & Bắt buộc \\
-F06 & Đồng bộ child, gửi telemetry, nhận/trả RPC CoreIOT; phát lại dữ liệu lưu khi nối lại. & PC, CoreIOT & Bắt buộc \\
-F07 & Xem dashboard từ template, tạo/xóa alarm bằng RuleChain và gửi notification khi tạo alarm. & CoreIOT & Bắt buộc \\
-F08 & Xuất CSV sự kiện và tái hiện kiểm thử theo kịch bản có log/biểu đồ. & PC gateway & Bắt buộc \\
-\bottomrule
+\hline Mã & Mô tả & Thiết bị thực hiện & Ưu tiên \\ \hline
+\endfirsthead
+\hline Mã & Mô tả & Thiết bị thực hiện & Ưu tiên \\ \hline
+\endhead
+F01 & Đo nhiệt độ/độ ẩm mỗi 2 giây; gửi gói có boot ID và sequence qua ESP-NOW. & Node A, node B & Bắt buộc \\ \hline
+F02 & Lưu SQLite, hiển thị giá trị/biểu đồ; phát hiện dữ liệu cũ sau 15 giây. & PC gateway & Bắt buộc \\ \hline
+F03 & Phát hiện vượt ngưỡng với hysteresis và ghi sự kiện raised/cleared. & PC, CoreIOT & Bắt buộc \\ \hline
+F04 & Suy luận bất thường từ hai đại lượng; ghi score và thời gian suy luận. & PC gateway & Nâng cao \\ \hline
+F05 & Bật/tắt quạt từ dashboard PC hoặc web bridge; theo dõi pending/applied/failed bằng ACK node. & PC, hai board & Bắt buộc \\ \hline
+F06 & Đồng bộ child, gửi telemetry, nhận/trả RPC CoreIOT; phát lại dữ liệu lưu khi nối lại. & PC, CoreIOT & Bắt buộc \\ \hline
+F07 & Xem dashboard từ template, tạo/xóa alarm bằng RuleChain và gửi notification khi tạo alarm. & CoreIOT & Bắt buộc \\ \hline
+F08 & Xuất CSV sự kiện và tái hiện kiểm thử theo kịch bản có log/biểu đồ. & PC gateway & Bắt buộc \\ \hline
 \end{longtable}
 
 F03 và F04 là hai cơ chế tách biệt: luật ngưỡng dễ giải thích, còn AI nhận diện độ khác biệt với dữ liệu huấn luyện. Đầu ra AI không trực tiếp tự bật quạt trong phiên bản này. Điều khiển bằng tay giúp tách việc đánh giá mô hình khỏi việc đánh giá cơ cấu chấp hành.

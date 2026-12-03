@@ -7,7 +7,6 @@ import re
 import shutil
 import subprocess
 import sys
-import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import pymupdf
@@ -36,13 +35,16 @@ def escape(s):
 
 
 meta = json.loads((report / "metadata.json").read_text(encoding="utf-8"))
+if sum(member["contribution_percent"] for member in meta["members"]) != 100:
+    raise SystemExit("Member contributions must sum to 100 percent")
 ai = json.loads((ROOT / "evidence/ai_metrics.json").read_text(encoding="utf-8"))
 extended_ai = json.loads((ROOT / "evidence/ai_evaluation.json").read_text(encoding="utf-8"))
 bench = json.loads((ROOT / "evidence/software_metrics.json").read_text(encoding="utf-8"))
 suite = ET.parse(ROOT / "evidence/pytest.xml").getroot().find("testsuite")
 macros = {
+    "CourseCode": meta["course_code"],
     "ClassCode": meta["class_code"],
-    "GroupCode": meta["group_code"],
+    "RepositoryMaintainer": meta["repository_maintainer"],
     "Instructor": meta["instructor"],
     "ReportDate": meta["report_date"],
     "VideoLink": meta["video"],
@@ -62,7 +64,8 @@ macros = {
     "AIExtendedPninetyFive": f"{extended_ai['inference_ms']['p95']:.3f}",
 }
 for i, member in enumerate(meta["members"], 1):
-    for key, suffix in [("name", "Name"), ("student_id", "ID"), ("email", "Email")]:
+    for key, suffix in [("name", "Name"), ("student_id", "ID"), ("email", "Email"),
+                        ("contribution_percent", "Share")]:
         macros[f"Member{'One' if i == 1 else 'Two'}{suffix}"] = member[key]
 for prefix, data in [
     ("Ingest", bench["metrics"]["ingest_sqlite_ms"]),
@@ -84,11 +87,11 @@ for name, value in zip(
     encoding="utf-8",
 )
 comparison = [
-    r"\begin{longtable}{P{3.9cm}P{2.7cm}r r r r}",
+    r"\begin{longtable}{|P{3.9cm}|P{2.7cm}|r|r|r|r|}",
     r"\caption{Model cố định so với luật ngưỡng; toàn bộ là dữ liệu sinh}\label{tab:ai-comparison}\\",
-    r"\toprule Tập đánh giá & Phương pháp & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \midrule",
+    r"\hline Tập đánh giá & Phương pháp & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline",
     r"\endfirsthead",
-    r"\toprule Tập đánh giá & Phương pháp & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \midrule",
+    r"\hline Tập đánh giá & Phương pháp & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline",
     r"\endhead",
 ]
 for key, label in [
@@ -103,9 +106,23 @@ for key, label in [
         recall = f"{100*m['recall']:.2f}" if m["anomalous"] else "---"
         fpr = f"{100*m['false_positive_rate']:.2f}" if m["normal"] else "---"
         f1 = f"{m['f1']:.4f}" if m["anomalous"] else "---"
-        comparison.append(f"{label} & {name} & {100*m['accuracy']:.2f} & {recall} & {fpr} & {f1}" + r" \\")
-comparison.extend([r"\bottomrule", r"\end{longtable}"])
+        comparison.append(f"{label} & {name} & {100*m['accuracy']:.2f} & {recall} & {fpr} & {f1}" + r" \\ \hline")
+comparison.append(r"\end{longtable}")
 (report / "ai_evaluation.tex").write_text("\n".join(comparison) + "\n", encoding="utf-8")
+grid_table_count = 0
+table_pattern = re.compile(r"\\begin\{(longtable|tabular)\}\{([^\n]+)\}(.*?)\\end\{\1\}", re.S)
+for source in [report / "main.tex", report / "appendix.tex", report / "ai_evaluation.tex",
+               *sorted((report / "chapters").glob("*.tex"))]:
+    for match in table_pattern.finditer(source.read_text(encoding="utf-8")):
+        kind, columns, body = match.groups()
+        column_count = len(re.findall(r"P\{[^{}]+\}|[lcr]", columns))
+        if not columns.startswith("|") or not columns.endswith("|") or columns.count("|") != column_count + 1:
+            raise SystemExit(f"Table needs closed column borders: {source.name}")
+        if any("&" in line and not line.rstrip().endswith(r"\hline") for line in body.splitlines()):
+            raise SystemExit(f"Table needs a horizontal border after each row: {source.name}")
+        if kind == "longtable" and r"\endhead" not in body:
+            raise SystemExit(f"Long table needs a repeated bordered header: {source.name}")
+        grid_table_count += 1
 subprocess.run([sys.executable, "scripts/make_figures.py"], check=True)
 engine = shutil.which("xelatex")
 if not engine:
@@ -129,25 +146,19 @@ for iteration in (1, 2):
     if run.returncode:
         print(run.stdout[-7000:])
         raise SystemExit(f"XeLaTeX pass {iteration} failed; see evidence log")
-group = (
-    "CHUA_CAP_MA_NHOM"
-    if meta["group_code"] == "Chưa được cấp"
-    else re.sub(
-        r"[^A-Za-z0-9_-]+",
-        "_",
-        unicodedata.normalize("NFKD", meta["group_code"]).encode("ascii", "ignore").decode(),
-    ).strip("_")
-)
-filename = f"{meta['class_code']}_{group}_IoTReport.pdf"
+filename = f"{meta['course_code']}_{meta['class_code']}_IoTReport.pdf"
 destination = report / filename
 shutil.copy2(build / "main.pdf", destination)
 document = pymupdf.open(destination)
 text = re.sub(r"\s+", "", "\n".join(page.get_text() for page in document))
-for expected in [meta["instructor"], meta["class_code"]] + [
+for expected in [meta["instructor"], meta["course_code"], meta["class_code"]] + [
     m[k] for m in meta["members"] for k in ("name", "student_id", "email")
 ]:
     if re.sub(r"\s+", "", expected) not in text:
         raise SystemExit(f"PDF is missing metadata: {expected}")
+for obsolete in ["CHUA_CAP_MA_NHOM", "Chưa được cấp", "GroupCode"]:
+    if re.sub(r"\s+", "", obsolete) in text:
+        raise SystemExit(f"PDF still contains an obsolete group placeholder: {obsolete}")
 log = (build / "main.log").read_text(encoding="utf-8", errors="replace")
 issues = [
     line
@@ -196,6 +207,13 @@ if dashboard_audit["failed"] or hashlib.sha256(dashboard_export.read_bytes()).he
             "coreiot_images_embedded": coreiot_images,
             "updated_figures_embedded": new_images,
             "report_date": meta["report_date"],
+            "course_code": meta["course_code"],
+            "class_code": meta["class_code"],
+            "contributions_percent": {m["name"]: m["contribution_percent"] for m in meta["members"]},
+            "repository_maintainer": meta["repository_maintainer"],
+            "table_style": "closed cell grid",
+            "grid_tables_checked": grid_table_count,
+            "output_file": str(destination.relative_to(ROOT)).replace("\\", "/"),
             "test_count": int(suite.get("tests")),
             "ai_model_sha256": extended_ai["model_sha256"],
             "coreiot_ai_cards_documented": ai_cards_documented,

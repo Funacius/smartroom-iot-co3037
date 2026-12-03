@@ -83,23 +83,23 @@ unter.sty))) (generated.tex) (C:\Study\IOT\BTL\report\build\main.aux)
 (C:\Study\IOT\BTL\report\build\main.lot) [9] [10] (chapters/01-introduction.tex
 
 Chương 1.
-[1] [2]) (chapters/02-analysis.tex [3] [4]
+[1] [2]) (chapters/02-analysis.tex [3]
 Chương 2.
-[5] [6] [7] [8]) (chapters/03-implementation.tex [9]
+[4] [5] [6] [7]) (chapters/03-implementation.tex [8]
 Chương 3.
-[10] [11] [12] [13] [14] [15] [16] [17] [18] [19] [20])
-(chapters/04-testing.tex [21]
+[9] [10] [11] [12] [13] [14] [15] [16] [17] [18] [19]) (chapters/04-testing.tex
+ [20]
 Chương 4.
-[22] [23] [24] (chapters/04-ai-evaluation.tex [25] (ai_evaluation.tex) [26]
-[27]) [28]) (chapters/05-conclusion.tex [29]
+[21] [22] [23] (chapters/04-ai-evaluation.tex [24] (ai_evaluation.tex) [25]
+[26]) [27]) (chapters/05-conclusion.tex [28]
 Chương 5.
-[30]) (chapters/06-guide.tex [31]
+[29]) (chapters/06-guide.tex [30]
 Chương 6.
-[32]
+[31]
 Underfull \hbox (badness 1789) in paragraph at lines 43--44
 [][][][][][][] [] [][][][][][][] [] [][][][][][] [] [][][][]$ \TU/TimesNewRoman
 (0)/m/n/12 từ profile CoreIOT riêng và mở dashboard mô phỏng tại
-[33]
+[32]
 Underfull \hbox (badness 2443) in paragraph at lines 73--74
 \TU/TimesNewRoman(0)/m/n/12 Để thêm cloud, sau khi nhập token và hostname đúng,
  thêm $[][][][][][][][][]$. Có thể dùng
@@ -107,7 +107,7 @@ Underfull \hbox (badness 2443) in paragraph at lines 73--74
 Underfull \hbox (badness 1337) in paragraph at lines 73--74
 [][][][][][][][][][][][][][][][][][][][][]$ \TU/TimesNewRoman(0)/m/n/12 để thử 
 API trước; dữ liệu phải giữ nhãn simulation và không dùng
-[34]) (references.tex [35]
+[33]) (references.tex [34]
 Underfull \hbox (badness 6348) in paragraph at lines 5--6
 []\TU/TimesNewRoman(0)/m/n/12 Espressif Systems, “ESP-NOW,” ESP-IDF Programming
  Guide v4.4.7, ESP32-S3.
@@ -147,11 +147,11 @@ Underfull \hbox (badness 10000) in paragraph at lines 9--10
 Underfull \hbox (badness 2626) in paragraph at lines 12--13
 []\TU/TimesNewRoman(0)/m/n/12 ThingsBoard Authors, “Rule Engine.” [Trực tuyến].
  [][]$[][][][][] [] [] [] [][][][][][][][][][][] [] [][] [] [][][][] []
-) (appendix.tex [36]
+) (appendix.tex [35]
 Appendix A.
-[37] [38]) [39] (C:\Study\IOT\BTL\report\build\main.aux) )
+[36] [37]) [38] (C:\Study\IOT\BTL\report\build\main.aux) )
 (see the transcript file for additional information)
-Output written on C:\Study\IOT\BTL\report\build\main.pdf (50 pages).
+Output written on C:\Study\IOT\BTL\report\build\main.pdf (49 pages).
 Transcript written on C:\Study\IOT\BTL\report\build\main.log.
 miktex-dvipdfmx: major issue: So far, you have not checked for MiKTeX updates.
 xelatex: major issue: So far, you have not checked for MiKTeX updates.

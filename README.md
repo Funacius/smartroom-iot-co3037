@@ -2,12 +2,12 @@
 
 Giám sát nhiệt độ/độ ẩm phòng học, phát hiện bất thường trên máy tính và điều khiển quạt có xác nhận từ node.
 
-[Báo cáo PDF](report/CO3037_CHUA_CAP_MA_NHOM_IoTReport.pdf) · [Nguồn LaTeX](report/main.tex) · [Hướng dẫn CoreIOT](coreiot/README.md) · [Kịch bản demo](docs/DEMO.md)
+[Báo cáo PDF](report/CO3037_CC01_IoTReport.pdf) · [Nguồn LaTeX](report/main.tex) · [Hướng dẫn CoreIOT](coreiot/README.md) · [Kịch bản demo](docs/DEMO.md)
 
 Dashboard đã có: [mở dashboard hiện tại](https://app.coreiot.io/dashboards/all/0ca724e0-e352-11f1-8cd8-29dc599bec29). Để thay hai nút bằng switch và giữ nguyên dashboard, xem [cập nhật tại chỗ](coreiot/UPDATE_EXISTING.md); không cần import thêm dashboard.
 
 **Nhóm:** Bùi Quốc Thái — 2353086 — thai.bui1569@hcmut.edu.vn; Nguyễn Vinh Anh Quân — 2353007 — quan.nguyenvinhanh@hcmut.edu.vn.
-**Giảng viên:** TS. Nguyễn Hòa Hưng. **Mã nhóm:** chưa được cấp.
+**Giảng viên:** TS. Nguyễn Hòa Hưng. **Mã môn:** CO3037. **Lớp:** CC01.
 
 Kiến trúc: `DHT20 + YoloUNO sensor/actuator ↔ ESP-NOW ↔ YoloUNO bridge ↔ USB Serial ↔ PC gateway ↔ MQTT/TLS ↔ CoreIOT`.
 Máy tính có dashboard riêng tại `http://127.0.0.1:8080`; bridge có web server tại `http://192.168.4.1` khi kết nối Wi-Fi AP của bridge.
@@ -20,7 +20,7 @@ Máy tính có dashboard riêng tại `http://127.0.0.1:8080`; bridge có web se
 - Cập nhật 26/11: switch web ↔ CoreIOT đã đồng bộ hai chiều sau khi sửa phạm vi chống lặp RPC theo phiên MQTT. Người dùng thử dừng/chạy lại gateway: lệnh báo error khi dừng, đồng bộ lại khi chạy. Xem `evidence/fan_sync_live_check.json` và `evidence/gateway_recovery_user_check.json`.
 - Đánh giá AI mở rộng dùng model cố định: bộ gốc, 5 seed mới (6.000 mẫu), normal dịch phân bố, lạnh khác train và bất thường hiếm. Luật ngưỡng tốt hơn AI trên bộ nóng/ẩm; AI có FPR 20,1% khi normal dịch phân bố và precision 59,70% ở tập bất thường hiếm. Đây là kết quả dữ liệu sinh, chưa phải hiệu quả thực địa. Xem `evidence/ai_evaluation.json` và Chương 4 của báo cáo.
 - Đã kiểm tra ảnh/JSON dashboard mới ngày 26/11: 9 widget, hai biểu đồ aggregation NONE, các thẻ AI và switch đúng. `evidence/coreiot_dashboard_ai_check.json` có 15/15 kiểm tra cấu hình đạt. Bốn ảnh và ba JSON gốc ngày 18/11 vẫn được bảo toàn riêng.
-- PDF cập nhật ngày 26/11, đủ sáu chương và 56 test; có ảnh switch hiện tại, so sánh AI, bảng cấu hình và ảnh CoreIOT mới với AI Availability, Anomaly Score, Anomaly Detection, Inference Time, Data Source. Ảnh/JSON mới lưu riêng theo ngày, có SHA-256; vẫn cần mã nhóm, video và phép đo phần cứng trước khi nộp.
+- PDF cập nhật ngày 03/12, mã môn CO3037, lớp CC01, tỷ lệ công việc 50/50 và các bảng kẻ kín từng ô. Báo cáo đủ sáu chương, dùng kết quả 56 test, có so sánh AI và ảnh/JSON CoreIOT mới được giữ theo ngày thu; vẫn cần video và phép đo phần cứng trước khi nộp.
 
 ## Chạy thử nhanh trên Windows
 
@@ -95,7 +95,7 @@ CoreIOT adapter dùng API ThingsBoard chuẩn; cần kiểm chứng tương thí
 ```
 
 XeLaTeX cần MiKTeX hoặc TeX Live và các font Times New Roman, Arial, Consolas. `report/metadata.json` chứa thông tin nhóm/link.
-File xuất hiện tại `report/CO3037_CHUA_CAP_MA_NHOM_IoTReport.pdf` khi chưa có mã nhóm; sau khi điền mã nhóm, build script đặt lại tên theo quy định.
+File xuất tại `report/CO3037_CC01_IoTReport.pdf`, ghép mã môn và mã lớp từ metadata.
 Tất cả lệnh chạy ở **gốc repository**. Log và số đo gốc ở `evidence/`. `scripts/evaluate.py` đo xử lý SQLite trên PC, không đo độ trễ sensor→cloud.
 Muốn train với dữ liệu thực: `.venv\Scripts\python ai/train.py --csv duong_dan.csv`; cột `temperature,humidity,label`, label=0 bình thường/1 bất thường, sắp xếp thời gian. 60% đầu dùng lấy mẫu normal train, 40% cuối test. Không tự gắn nhãn bằng ngưỡng rồi dùng accuracy đó để chứng minh AI vượt luật ngưỡng.
 
@@ -145,6 +145,6 @@ Web local dùng một switch, tự cập nhật từ telemetry/ACK của cả l�
 
 ## Phân công và sử dụng AI
 
-Phân công **đề xuất**, chưa phải xác nhận đóng góp đã hoàn thành: Thái 50% (firmware, ESP-NOW, phần cứng, đo); Quân 50% (gateway, AI, CoreIOT, tổng hợp report). Hai thành viên cùng đọc code và demo.
-Mã nguồn, tài liệu và báo cáo được trợ giúp bởi AI trong phiên này. Không tạo commit giả mang tên thành viên thứ hai; mỗi người cần tự thực hiện, kiểm chứng và commit phần đóng góp thực tế trước khi nộp.
+Nhóm xác nhận chia đều công việc: **Bùi Quốc Thái 50%** (firmware, ESP-NOW, web trên board, tích hợp phần cứng, quản lý mã nguồn); **Nguyễn Vinh Anh Quân 50%** (gateway, AI, CoreIOT, tổng hợp kết quả). Hai thành viên cùng kiểm thử, viết báo cáo và chuẩn bị demo.
+Bùi Quốc Thái phụ trách tổng hợp mã nguồn và thực hiện commit/đẩy cập nhật GitHub cho nhóm. Mã nguồn, tài liệu và báo cáo có trợ giúp AI; hai thành viên cùng đọc, kiểm chứng và giải thích phần công việc của mình khi bảo vệ.
 Tái sử dụng thư viện Arduino/ESP-IDF, DHT20, ArduinoJson, scikit-learn, Paho và widget template ThingsBoard; ghi nguồn trong báo cáo và `coreiot/templates/PROVENANCE.json`. Gateway/firmware điều phối/dashboard HTML/test/report được viết cho dự án này.

@@ -14,7 +14,7 @@ smartroom-iot-co3037/
   evidence/      logs, metrics, CSV, charts, screenshots
   README.md
 \end{verbatim}
-Các đường dẫn trong hướng dẫn được tính từ gốc repository. Thư mục \code{runtime/}, môi trường ảo, \code{.pio/}, token và cấu hình local được bỏ qua bởi Git. Không giả lập commit của từng thành viên; mỗi người tự commit đóng góp thực tế.
+Các đường dẫn được tính từ gốc repository. Thư mục \code{runtime/}, môi trường ảo, \code{.pio/}, token và cấu hình local được bỏ qua bởi Git. Bùi Quốc Thái phụ trách tổng hợp mã nguồn và commit GitHub; hai thành viên cùng thực hiện công việc theo tỷ lệ 50/50.
 
 \section{Yêu cầu môi trường}
 Máy phát triển cần Python 3.12, PlatformIO Core 6.2.0 hoặc extension PlatformIO đã cài trên VS Code, Git và trình duyệt. Phần nạp cần cáp dữ liệu, USB driver tương ứng và quyền mở cổng COM. Dựng báo cáo cần XeLaTeX từ MiKTeX/TeX Live với Times New Roman, Arial và Consolas. Các thư viện Python được liệt kê trong \code{requirements.txt}; phiên bản đã dùng được lưu ở \code{evidence/python_versions.json}.
@@ -81,19 +81,21 @@ COM5/COM6 là ví dụ phải thay theo máy. Nếu \code{pio} chưa có trong P
 .venv\Scripts\python scripts/verify.py --firmware
 .venv\Scripts\python scripts/build_report.py
 \end{verbatim}
-Script dựng báo cáo lấy tên, mã nhóm, email và link từ \code{report/metadata.json}; đọc số đo AI/benchmark/JUnit rồi chạy XeLaTeX hai lượt. Khi đã có mã nhóm, thay metadata và dựng lại để tên PDF đúng \code{[ClassCode]_[GroupCode]_IoTReport.pdf}. Ngày trong metadata là ngày báo cáo, cần cập nhật khi nộp.
+Script dựng báo cáo lấy mã môn, lớp, thành viên, tỷ lệ đóng góp, email và link từ \code{report/metadata.json}; đọc số đo AI/benchmark/JUnit rồi chạy XeLaTeX hai lượt. Mã môn CO3037 và lớp CC01 tạo tên PDF \code{CO3037_CC01_IoTReport.pdf}. Ngày trong metadata là ngày dựng báo cáo, cần cập nhật khi chốt bản nộp.
 
 \code{python -m ai.evaluate} nạp nguyên model đã có và chỉ ghi kết quả đánh giá, không train lại. Bộ đánh giá hiện dành cho model/reference dữ liệu sinh của dự án; không dùng nhãn synthetic cho CSV thực. Bộ Chrome cần \code{playwright} và Google Chrome. Hướng dẫn thêm ô AI, score, inference time và nguồn dữ liệu trên dashboard hiện có nằm ở Mục 6 của \code{coreiot/README.md}; datasource vẫn là child \code{room-node-01}.
 
 \subsection{Xử lý lỗi thường gặp}
-\begin{longtable}{P{4cm}P{10.8cm}}
-\toprule Biểu hiện & Kiểm tra và cách xử lý \\ \midrule
-Không có mẫu mới & Đúng COM, monitor đã đóng, cáp dữ liệu, DHT20/pin, MAC/key/channel hai board. Không sửa bằng cách tạo telemetry giả. \\
-Web bridge điều khiển không đổi quạt & PC gateway phải chạy; xem pending/failed và Serial ACK. Web bridge không tự cấp command ID. \\
-Lệnh luôn timeout sau đổi máy & Kiểm tra DB/NVS command ID. Nếu bắt đầu đợt mới và đã xóa DB, chủ ý đồng bộ/reset NVS node; sao lưu trước. \\
-Outbox tăng & Không bật cloud, sai hostname/token/TLS hoặc chưa đăng ký child. Kiểm tra token gateway và quyền server. \\
-CoreIOT không hiện dữ liệu & Tên child chính xác, gateway Is gateway, topic Gateway API tương thích; xác minh trên Latest telemetry trước dashboard. \\
-Alarm có nhưng không có thông báo & Notification rule/recipient/template và SMTP; alarm table không phải bằng chứng notification. \\
-Model không nạp hoặc sai phiên bản & Chạy lại train trong cùng môi trường rồi restart gateway; không nạp model từ nguồn không tin cậy. \\
-\bottomrule
+\begin{longtable}{|P{4cm}|P{10.8cm}|}
+\hline Biểu hiện & Kiểm tra và cách xử lý \\ \hline
+\endfirsthead
+\hline Biểu hiện & Kiểm tra và cách xử lý \\ \hline
+\endhead
+Không có mẫu mới & Đúng COM, monitor đã đóng, cáp dữ liệu, DHT20/pin, MAC/key/channel hai board. Không sửa bằng cách tạo telemetry giả. \\ \hline
+Web bridge điều khiển không đổi quạt & PC gateway phải chạy; xem pending/failed và Serial ACK. Web bridge không tự cấp command ID. \\ \hline
+Lệnh luôn timeout sau đổi máy & Kiểm tra DB/NVS command ID. Nếu bắt đầu đợt mới và đã xóa DB, chủ ý đồng bộ/reset NVS node; sao lưu trước. \\ \hline
+Outbox tăng & Không bật cloud, sai hostname/token/TLS hoặc chưa đăng ký child. Kiểm tra token gateway và quyền server. \\ \hline
+CoreIOT không hiện dữ liệu & Tên child chính xác, gateway Is gateway, topic Gateway API tương thích; xác minh trên Latest telemetry trước dashboard. \\ \hline
+Alarm có nhưng không có thông báo & Notification rule/recipient/template và SMTP; alarm table không phải bằng chứng notification. \\ \hline
+Model không nạp hoặc sai phiên bản & Chạy lại train trong cùng môi trường rồi restart gateway; không nạp model từ nguồn không tin cậy. \\ \hline
 \end{longtable}

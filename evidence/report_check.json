@@ -1,5 +1,5 @@
 {
-  "pages": 50,
+  "pages": 49,
   "latex_issues": [],
   "metadata_checked": true,
   "source": "report/main.tex",
@@ -15,7 +15,17 @@
     "ai_comparison.png": true,
     "ai_decision_regions.png": true
   },
-  "report_date": "26/11/2026",
+  "report_date": "03/12/2026",
+  "course_code": "CO3037",
+  "class_code": "CC01",
+  "contributions_percent": {
+    "B\u00f9i Qu\u1ed1c Th\u00e1i": 50,
+    "Nguy\u1ec5n Vinh Anh Qu\u00e2n": 50
+  },
+  "repository_maintainer": "B\u00f9i Qu\u1ed1c Th\u00e1i",
+  "table_style": "closed cell grid",
+  "grid_tables_checked": 20,
+  "output_file": "report/CO3037_CC01_IoTReport.pdf",
   "test_count": 56,
   "ai_model_sha256": "e6472612f29de5aa7ed8f4b7969e7bdb66b2284443170c46e2bb8980b15261b9",
   "coreiot_ai_cards_documented": {

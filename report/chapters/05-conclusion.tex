@@ -4,17 +4,16 @@ SmartRoom đã có bộ mã nguồn thống nhất cho hai role ESP32-S3, gatewa
 
 \begin{table}[H]\centering\small
 \caption{Mức hoàn thành theo tính năng ở ngày dựng báo cáo}
-\begin{tabular}{P{1cm}P{6.2cm}P{7.2cm}}
-\toprule Mã & Đã có & Còn cần thực hiện \\ \midrule
-F01 & Firmware đọc/gửi; build hai role & Lắp DHT20, pin/MAC thật, đo radio \\
-F02 & SQLite/dashboard/stale và kiểm thử & Chạy từ dữ liệu USB board thật \\
-F03 & Journal PC; ảnh/export alarm tạo/xóa và Web notification & Đo độ trễ lặp, chạy dữ liệu cảm biến thực \\
-F04 & Model thật; baseline, seed mới, drift và bất thường hiếm & Thu nhãn thực, đánh giá theo phòng/ngày \\
-F05 & Switch hai chiều; ACK/TTL và chống lặp theo phiên & Nạp board, quan sát driver/quạt và web bridge \\
-F06 & RPC mới applied; dừng/chạy lại khôi phục đồng bộ & Đo reconnect/phát lại có log và thử phần cứng \\
-F07 & Ảnh/JSON mới; 9 widget, NONE và thẻ AI đúng; switch hai chiều & Demo video, kiểm thử và đo phần cứng \\
-F08 & Journal/CSV, test, biểu đồ và report & Video demo, timestamp và mã nhóm \\
-\bottomrule
+\begin{tabular}{|P{1cm}|P{6.2cm}|P{7.2cm}|}
+\hline Mã & Đã có & Còn cần thực hiện \\ \hline
+F01 & Firmware đọc/gửi; build hai role & Lắp DHT20, pin/MAC thật, đo radio \\ \hline
+F02 & SQLite/dashboard/stale và kiểm thử & Chạy từ dữ liệu USB board thật \\ \hline
+F03 & Journal PC; ảnh/export alarm tạo/xóa và Web notification & Đo độ trễ lặp, chạy dữ liệu cảm biến thực \\ \hline
+F04 & Model thật; baseline, seed mới, drift và bất thường hiếm & Thu nhãn thực, đánh giá theo phòng/ngày \\ \hline
+F05 & Switch hai chiều; ACK/TTL và chống lặp theo phiên & Nạp board, quan sát driver/quạt và web bridge \\ \hline
+F06 & RPC mới applied; dừng/chạy lại khôi phục đồng bộ & Đo reconnect/phát lại có log và thử phần cứng \\ \hline
+F07 & Ảnh/JSON mới; 9 widget, NONE và thẻ AI đúng; switch hai chiều & Demo video, kiểm thử và đo phần cứng \\ \hline
+F08 & Journal/CSV, test, biểu đồ và report & Video demo và timestamp minh chứng \\ \hline
 \end{tabular}
 \end{table}
 
@@ -28,6 +27,6 @@ Mô hình AI học dữ liệu sinh và chỉ dùng hai biến tức thời. Lu�
 ID lệnh được lưu bền ở gateway và node; nếu xóa DB mà giữ NVS, ID mới có thể nhỏ hơn ID node nhớ và bị từ chối. Lệnh cũng chỉ có ACK trạng thái firmware, chưa có clock đồng bộ để loại trừ mọi lệnh trễ trong đường truyền. Outbox có giới hạn bản tin nhưng readings/events chưa có retention. Dashboard local chưa có phân quyền đa người dùng; không mở ra Internet.
 
 \section{Hướng phát triển}
-Các thẻ AI/score/nguồn dữ liệu đã được bổ sung, ảnh đã nhúng báo cáo và JSON mới đã kiểm tra. Khi chưa có mạch, bước tiếp theo là quay demo phần mềm với nhãn mô phỏng, điền link video và mã nhóm. Khi có thiết bị, tiếp tục xác nhận pin, chạy hai board, log seq/ACK, đo độ trễ và bổ sung video thực. Dữ liệu AI cần thu nhiều phiên/phòng, mô tả nhãn độc lập và giữ test tách theo ngày; không điều chỉnh model chỉ để tăng điểm trên bộ sinh hiện tại.
+Các thẻ AI/score/nguồn dữ liệu đã được bổ sung, ảnh đã nhúng báo cáo và JSON mới đã kiểm tra. Khi chưa có mạch, bước tiếp theo là quay demo phần mềm với nhãn mô phỏng và điền link video. Khi có thiết bị, tiếp tục xác nhận pin, chạy hai board, log seq/ACK, đo độ trễ và bổ sung video thực. Dữ liệu AI cần thu nhiều phiên/phòng, mô tả nhãn độc lập và giữ test tách theo ngày; không điều chỉnh model chỉ để tăng điểm trên bộ sinh hiện tại.
 
 Phiên bản hiện tại đã tách request ID RPC theo phiên MQTT. Bước tiếp theo có thể bổ sung command epoch giữa gateway và node để khôi phục sau thay máy, đồng bộ thời gian phục vụ đo end-to-end, retention/sao lưu DB và kiểm thử 24 giờ. Khi cần tự động điều khiển, nên thêm cảm biến phản hồi quạt và chính sách an toàn độc lập AI. OTA chỉ đăng ký khi có quy trình đóng gói, kiểm tra phiên bản, rollback và minh chứng cập nhật thật; chưa đưa vào điểm hiện tại.

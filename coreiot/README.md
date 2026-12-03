@@ -120,7 +120,7 @@ Alarm xuất hiện trong bảng **chưa đồng nghĩa** đã gửi notificatio
 - Ảnh web server tại `192.168.4.1` và điều khiển thực tế (PC gateway đang chạy).
 - Ảnh CoreIOT gateway-child, telemetry, template dashboard/RPC, RuleChain, alarm và notification.
 - CSV đo độ trễ thực tế và video 5–10 phút. `docs/DEMO.md` là kịch bản, chưa phải video đã quay.
-- Đổi mã nhóm trong `report/metadata.json`, cập nhật video/dashboard URL, chạy lại `python scripts/build_report.py`.
+- Kiểm tra mã môn CO3037 và lớp CC01 trong `report/metadata.json`, cập nhật video/dashboard URL, chạy lại `python scripts/build_report.py`.
 
 T14 OTA không triển khai. Không nhận điểm T01 vì cảm biến I2C chạy Arduino, không chạy Tasmota. Không nhận T04/T05 vì AI chạy PC, không phải TinyML trên board.
 
