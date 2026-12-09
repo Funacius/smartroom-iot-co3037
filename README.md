@@ -9,18 +9,18 @@ Dashboard đã có: [mở dashboard hiện tại](https://app.coreiot.io/dashboa
 **Nhóm:** Bùi Quốc Thái — 2353086 — thai.bui1569@hcmut.edu.vn; Nguyễn Vinh Anh Quân — 2353007 — quan.nguyenvinhanh@hcmut.edu.vn.
 **Giảng viên:** TS. Nguyễn Hòa Hưng. **Mã môn:** CO3037. **Lớp:** CC01.
 
-Kiến trúc: `DHT20 + YoloUNO sensor/actuator ↔ ESP-NOW ↔ YoloUNO bridge ↔ USB Serial ↔ PC gateway ↔ MQTT/TLS ↔ CoreIOT`.
-Máy tính có dashboard riêng tại `http://127.0.0.1:8080`; bridge có web server tại `http://192.168.4.1` khi kết nối Wi-Fi AP của bridge.
+Kiến trúc: `DHT20 (I2C) + driver/quạt (GPIO) ↔ 1 YoloUNO ↔ USB Serial ↔ PC gateway/AI ↔ MQTT ↔ CoreIOT`.
+Máy tính có dashboard riêng tại `http://127.0.0.1:8080`; YoloUNO có web server tại `http://192.168.4.1` khi kết nối AP `SmartRoom-Node`. Script cloud dùng dashboard PC cổng 8081.
 
 ## Trạng thái thực tế
 
-- Firmware `sensor` và `bridge` đã build trên PlatformIO; chưa nạp lên board trong phiên làm việc này.
+- Firmware chính `standalone` cho **một YoloUNO** đã build trên PlatformIO ngày 09/12. Đã có thiết bị ở lab; chưa có log nạp/chạy thật trong bộ minh chứng.
 - Gateway, HTTP dashboard, journal, xử lý lệnh/ACK, outbox và adapter CoreIOT đã kiểm thử tự động. Xem `evidence/pytest.xml` và `evidence/verification.json`.
 - AI Isolation Forest được train và đánh giá trên **dữ liệu sinh**, không phải số đo phòng học. Metrics/CSV có nguồn dữ liệu rõ ràng.
 - Cập nhật 26/11: switch web ↔ CoreIOT đã đồng bộ hai chiều sau khi sửa phạm vi chống lặp RPC theo phiên MQTT. Người dùng thử dừng/chạy lại gateway: lệnh báo error khi dừng, đồng bộ lại khi chạy. Xem `evidence/fan_sync_live_check.json` và `evidence/gateway_recovery_user_check.json`.
 - Đánh giá AI mở rộng dùng model cố định: bộ gốc, 5 seed mới (6.000 mẫu), normal dịch phân bố, lạnh khác train và bất thường hiếm. Luật ngưỡng tốt hơn AI trên bộ nóng/ẩm; AI có FPR 20,1% khi normal dịch phân bố và precision 59,70% ở tập bất thường hiếm. Đây là kết quả dữ liệu sinh, chưa phải hiệu quả thực địa. Xem `evidence/ai_evaluation.json` và Chương 4 của báo cáo.
 - Đã kiểm tra ảnh/JSON dashboard mới ngày 26/11: 9 widget, hai biểu đồ aggregation NONE, các thẻ AI và switch đúng. `evidence/coreiot_dashboard_ai_check.json` có 15/15 kiểm tra cấu hình đạt. Bốn ảnh và ba JSON gốc ngày 18/11 vẫn được bảo toàn riêng.
-- PDF cập nhật ngày 03/12, mã môn CO3037, lớp CC01, tỷ lệ công việc 50/50 và các bảng kẻ kín từng ô. Báo cáo đủ sáu chương, dùng kết quả 56 test, có so sánh AI và ảnh/JSON CoreIOT mới được giữ theo ngày thu; vẫn cần video và phép đo phần cứng trước khi nộp.
+- PDF cập nhật ngày 09/12, mã môn CO3037, lớp CC01, tỷ lệ công việc 50/50 và các bảng kẻ kín từng ô. Báo cáo đủ sáu chương, dùng kết quả 57 test, có so sánh AI và ảnh/JSON CoreIOT mới được giữ theo ngày thu; vẫn cần video và phép đo phần cứng trước khi nộp.
 
 ## Chạy thử nhanh trên Windows
 
@@ -40,31 +40,43 @@ Không bật `--cloud` thì không gửi gì tới CoreIOT; outbox sẽ tăng. S
 
 | Thành phần | Số lượng | Chức năng |
 |---|---:|---|
-| YoloUNO ESP32-S3 | 2 | Sensor/actuator + bridge |
+| YoloUNO ESP32-S3 | 1 | DHT20, quạt và web cùng board; USB trực tiếp tới PC |
 | DHT20 I2C | 1 | Nhiệt độ/độ ẩm |
 | Quạt DC thấp áp + module driver tương thích logic 3,3 V | 1 bộ | Điều khiển qua GPIO, không cấp quạt trực tiếp từ GPIO |
-| Cáp USB dữ liệu | 2 | Nạp/chạy và kết nối bridge |
+| Cáp USB dữ liệu | 1 | Nạp/chạy và nối YoloUNO với PC |
 | PC/laptop có Internet | 1 | Gateway Python |
 
-Chân **đề xuất cần đối chiếu board thật**: SDA GPIO11, SCL GPIO12, driver input GPIO6. GPIO thô khác nhãn Dx trên board.
+Theo [pinout OhStem](https://wiki.ohstem.vn/images/yolo_uno/yolo_uno_khoi_lenh/images/so_do_chan.jpg): **SDA GPIO11, SCL GPIO12; driver input GPIO6 = D3**. Nhãn **D6 là GPIO9**, không cắm thay cho GPIO6. Đối chiếu revision và module trước khi cấp điện.
 DHT20 gắn cổng I2C của YoloUNO theo tài liệu OhStem; đảm bảo I2C pull-up ở 3,3 V, nguồn và mass chung theo module.
 Board definition trong dự án dùng flash 4 MB, DIO và không dùng PSRAM để tránh phụ thuộc các mô tả dung lượng khác nhau của YoloUNO; xác minh revision trước khi flash.
 
-1. VS Code đã có PlatformIO. Cài CLI nếu máy khác chưa có: `python -m pip install platformio==6.2.0`.
-2. Copy `firmware/include/config.example.h` thành `config.local.h`.
-3. Build và nạp từng role; đọc dòng `STA MAC` của mỗi board. Khi mới khởi động, cấu hình MAC mẫu chưa giao tiếp được.
-4. Với mỗi board, điền `PEER_MAC` của **board còn lại**, cùng channel và cùng khóa ngẫu nhiên 16 byte. Mỗi lần đổi role/MAC phải build và nạp lại đúng role. Lưu hai bản cấu hình riêng ngoài Git nếu cần.
+Cảm biến và quạt dùng I2C/GPIO riêng, loop lập lịch lấy mẫu 2 giây bằng `millis()` để vẫn xử lý web và lệnh. Đọc DHT20 vẫn đồng bộ, cần đo khi chạy thật. Đấu đúng nguồn, driver và mass mới tránh chập/nhiễu; số board không quyết định điều này. Đề không nêu rõ số board tối thiểu, nên báo cáo mô tả chính xác PC + YoloUNO + cảm biến + cơ cấu chấp hành để giảng viên đánh giá.
+
+1. Copy `firmware/include/config.example.h` thành `firmware/include/config.local.h`. Kiểm tra chân, `FAN_ACTIVE_HIGH` theo driver, đổi password AP và Basic Auth. **Không cần peer MAC/key/channel** với standalone.
+2. Nạp duy nhất environment `standalone`. COM5 chỉ là ví dụ; xem Device Manager hoặc `python -m serial.tools.list_ports` để chọn đúng board.
 
 ```powershell
-pio run -d firmware
-pio run -d firmware -e sensor -t upload --upload-port COM5
-pio device monitor --port COM5 --baud 115200
-pio run -d firmware -e bridge -t upload --upload-port COM6
+$pioExe = "$env:USERPROFILE\.platformio\penv\Scripts\platformio.exe"
+& $pioExe run -d firmware -e standalone
+& $pioExe run -d firmware -e standalone -t upload --upload-port COM5
+& $pioExe device monitor --port COM5 --baud 115200
 ```
 
-5. Copy `gateway/config.example.json` thành `runtime/config.json`, sửa `serial_port` đúng cổng bridge. Tắt Serial Monitor trên cổng bridge trước khi chạy gateway.
-6. Chạy `.venv\Scripts\python -m gateway.main --config runtime/config.json`.
-7. Đổi password AP và Basic Auth trong cấu hình firmware. Vào Wi-Fi `SmartRoom-Bridge`, mở `192.168.4.1`; yêu cầu điều khiển từ web bridge cần PC gateway đang chạy.
+Nếu đã có `pio` trong PATH có thể dùng trực tiếp `pio`. Cấu hình flash 4 MB/no PSRAM cần xác nhận phù hợp revision thực tế.
+
+3. Trong monitor, kiểm tra boot báo `mode=standalone`, mỗi 2 giây có JSON telemetry với `data_source=hardware`. Nếu DHT20 lỗi, sửa nguồn/cổng I2C; không tạo dữ liệu thay thế.
+4. Đóng Serial Monitor. Dừng gateway mô phỏng đang dùng cổng 8081. Sửa `serial_port` trong `runtime/coreiot_config.json` thành COM của YoloUNO, rồi chạy:
+
+```powershell
+python scripts/start_coreiot.py --hardware
+```
+
+Nhập token **smartroom-pc-gateway**. Mở <http://127.0.0.1:8081>, kiểm tra dữ liệu mới và CoreIOT Latest telemetry có `data_source=hardware`. Không cần tạo lại dashboard/RuleChain.
+
+5. Điện thoại vào AP `SmartRoom-Node`, mở `192.168.4.1`, đăng nhập Basic Auth đã cấu hình. Web node xem trực tiếp DHT20; lệnh quạt từ trang này đi qua PC để cấp ID/ACK nên gateway phải chạy. PC giữ Internet bằng mạng riêng.
+6. Nếu chỉ chạy local không cloud, copy `gateway/config.example.json` sang `runtime/config.json`, sửa COM rồi chạy `python -m gateway.main --config runtime/config.json` (cổng 8080). Khi ghi minh chứng hardware qua script, dùng `--url http://127.0.0.1:8080` hoặc cổng 8081 đúng dịch vụ đang chạy.
+
+Các environment `sensor` và `bridge` cũ vẫn có thể build riêng bằng `-e sensor` / `-e bridge`, nhưng không dùng trong triển khai chính và không đăng ký điểm T06. Không nạp chúng lên board đang chạy standalone.
 
 Quạt mặc định tắt; lệnh bật có lease 30 giây rồi tự tắt; cảm biến lỗi cũng đưa đầu ra về tắt. Đây là mô hình học tập, chưa có cảm biến tốc độ để xác nhận quạt thực sự quay.
 Giữ DB gateway để ID lệnh không quay về đầu trong khi node lưu ID cũ ở NVS. Nếu bắt đầu một đợt triển khai mới và xóa DB, phải chủ ý đồng bộ/reset NVS node.
@@ -103,15 +115,15 @@ Kiểm tra switch và đồng bộ lệnh hai chiều bằng Chrome: `python scr
 
 `python -m ai.evaluate` không train hoặc ghi đè model. Module kiểm tra dự đoán gốc, so sánh luật `temperature >= 32 OR humidity >= 80` không có hysteresis, xuất dự đoán từng mẫu và các lỗi vào `evidence/ai_evaluation_trials.csv`, `evidence/ai_error_samples.csv`. Các test `tests/test_ai.py` dùng model thật và kiểm tra CSV sai nhãn/miền. Score âm nghĩa là khác phân bố huấn luyện, không phải xác suất hay mức nguy hiểm. Hướng dẫn hoàn thiện dashboard tại [Mục 6 của CoreIOT README](coreiot/README.md#6-hoàn-thiện-dashboard-hiện-tại-khi-chưa-có-mạch).
 
-Thu thập từ phần cứng: `python scripts/record_hardware.py --seconds 300`; script từ chối lưu simulation làm minh chứng phần cứng.
+Thu thập từ phần cứng: `python scripts/record_hardware.py --url http://127.0.0.1:8081 --seconds 300`; script từ chối lưu simulation làm minh chứng phần cứng.
 Kịch bản demo và câu hỏi bảo vệ: [docs/DEMO.md](docs/DEMO.md).
 
 ## Bám tiêu chí chấm điểm
 
 | Mã | Điểm tối đa | Nội dung chuẩn bị | Tình trạng cần lưu ý |
 |---|---:|---|---|
-| T06 | 1,5 | ESP-NOW unicast mã hóa, packet và ACK | Build đạt; cần thử hai board |
-| T07 | 1 | Web server trên bridge | Build đạt; cần ảnh web/điều khiển board |
+| T06 | 1,5 | Không đăng ký trong phương án USB một board | Mã ESP-NOW cũ chỉ giữ tùy chọn |
+| T07 | 1 | Web server trên YoloUNO | Build đạt; cần ảnh web/điều khiển board |
 | T08 | 1 | Gateway hai chiều, lưu bền, ACK | Telemetry/RPC cloud và dừng/chạy lại đã xác nhận với sensor mô phỏng; cần USB thật |
 | T09 | 1 | Isolation Forest trên gateway | Model thật, baseline và stress test đã chạy; dữ liệu vẫn sinh |
 | T10 | 1 | Giao diện giám sát/điều khiển PC | Đã chạy local |
@@ -121,13 +133,13 @@ Kịch bản demo và câu hỏi bảo vệ: [docs/DEMO.md](docs/DEMO.md).
 | T15 | 2 | Child synchronization qua Gateway API | Telemetry và RPC hai chiều đã xác nhận; cần ảnh gateway-child và thử phần cứng |
 | N06 | 1 | Dashboard riêng phát hiện/ghi sự kiện, CSV | Đã chạy local |
 
-Tổng công nghệ **mục tiêu** 10 điểm trước trần → tối đa 8; báo cáo tối đa 2; bonus tối đa 1; tổng cuối vẫn tối đa 10. **Không phải điểm đã đạt**.
-Không claim T01 (I2C không chạy Tasmota), T04/T05 (không TinyML), T14 (không OTA), N07 (không dựng ThingsBoard local).
+Tổng công nghệ **mục tiêu** T07–T13 và T15 là **8,5 điểm** trước trần → tối đa 8; báo cáo tối đa 2; bonus tối đa 1; tổng cuối vẫn tối đa 10. **Không phải điểm đã đạt**.
+Không claim T01 (I2C không chạy Tasmota), T04/T05 (không TinyML), T06 (không dùng ESP-NOW trong phương án chính), T14 (không OTA), N07 (không dựng ThingsBoard local).
 
 ## Cấu trúc mã nguồn và nguyên lý
 
 ```text
-firmware/       2 role Arduino C++, packet ESP-NOW 25 byte, config mẫu
+firmware/       standalone USB mặc định; sensor/bridge ESP-NOW tùy chọn
 gateway/        core xử lý, SQLite, Serial/MQTT, HTTP dashboard
 ai/             train.py và model tạo cục bộ
 coreiot/        template, dashboard, RuleChain, hướng dẫn CoreIOT
@@ -145,6 +157,6 @@ Web local dùng một switch, tự cập nhật từ telemetry/ACK của cả l�
 
 ## Phân công và sử dụng AI
 
-Nhóm xác nhận chia đều công việc: **Bùi Quốc Thái 50%** (firmware, ESP-NOW, web trên board, tích hợp phần cứng, quản lý mã nguồn); **Nguyễn Vinh Anh Quân 50%** (gateway, AI, CoreIOT, tổng hợp kết quả). Hai thành viên cùng kiểm thử, viết báo cáo và chuẩn bị demo.
+Nhóm xác nhận chia đều công việc: **Bùi Quốc Thái 50%** (firmware USB/I2C/GPIO, web trên board, tích hợp phần cứng, quản lý mã nguồn); **Nguyễn Vinh Anh Quân 50%** (gateway, AI, CoreIOT, tổng hợp kết quả). Hai thành viên cùng kiểm thử, viết báo cáo và chuẩn bị demo.
 Bùi Quốc Thái phụ trách tổng hợp mã nguồn và thực hiện commit/đẩy cập nhật GitHub cho nhóm. Mã nguồn, tài liệu và báo cáo có trợ giúp AI; hai thành viên cùng đọc, kiểm chứng và giải thích phần công việc của mình khi bảo vệ.
 Tái sử dụng thư viện Arduino/ESP-IDF, DHT20, ArduinoJson, scikit-learn, Paho và widget template ThingsBoard; ghi nguồn trong báo cáo và `coreiot/templates/PROVENANCE.json`. Gateway/firmware điều phối/dashboard HTML/test/report được viết cho dự án này.

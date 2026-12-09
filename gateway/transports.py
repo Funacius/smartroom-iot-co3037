@@ -79,13 +79,13 @@ class SerialBridge:
                     timeout=0,
                     write_timeout=0.5,
                 )
-                LOG.info("USB bridge connected")
+                LOG.info("USB node connected")
             except self.serial_module.SerialException:
                 self.retry_at = time.monotonic() + 2
 
     def send(self, command):
         if self.port is None:
-            raise OSError("USB bridge disconnected")
+            raise OSError("USB node disconnected")
         self.port.write((json.dumps(command) + "\n").encode())
 
     def poll(self):

@@ -3,13 +3,23 @@
   "class_code": "CC01",
   "instructor": "TS. Nguyễn Hòa Hưng",
   "members": [
-    {"name": "Bùi Quốc Thái", "student_id": "2353086", "email": "thai.bui1569@hcmut.edu.vn", "contribution_percent": 50},
-    {"name": "Nguyễn Vinh Anh Quân", "student_id": "2353007", "email": "quan.nguyenvinhanh@hcmut.edu.vn", "contribution_percent": 50}
+    {
+      "name": "Bùi Quốc Thái",
+      "student_id": "2353086",
+      "email": "thai.bui1569@hcmut.edu.vn",
+      "contribution_percent": 50
+    },
+    {
+      "name": "Nguyễn Vinh Anh Quân",
+      "student_id": "2353007",
+      "email": "quan.nguyenvinhanh@hcmut.edu.vn",
+      "contribution_percent": 50
+    }
   ],
   "repository_maintainer": "Bùi Quốc Thái",
   "repository": "https://github.com/Funacius/smartroom-iot-co3037",
   "video": "Chưa cung cấp",
   "dashboard": "https://app.coreiot.io/dashboards/all/0ca724e0-e352-11f1-8cd8-29dc599bec29",
   "coreiot_portal": "https://app.coreiot.io/home",
-  "report_date": "03/12/2026"
+  "report_date": "09/12/2026"
 }

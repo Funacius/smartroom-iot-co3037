@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--hardware", action="store_true", help="Use the USB bridge instead of simulation")
+    parser.add_argument("--hardware", action="store_true", help="Use the USB YoloUNO node instead of simulation")
     parser.add_argument("--port", type=int, default=8081, help="Local dashboard port (default: 8081)")
     args = parser.parse_args()
     config_path = ROOT / "runtime/coreiot_config.json"

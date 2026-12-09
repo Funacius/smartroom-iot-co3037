@@ -33,16 +33,16 @@ python -m venv .venv
 Repository riêng tư yêu cầu tài khoản đã được cấp quyền. Lệnh train mặc định sinh dữ liệu có nhãn nguồn, xuất model, metrics, dự đoán từng dòng và confusion matrix. Môi trường khác phiên bản scikit-learn nên train lại trước khi chạy gateway.
 
 \subsection{Cấu hình phần cứng}
-Copy \code{firmware/include/config.example.h} thành \code{config.local.h}. Kiểm tra GPIO, logic active-high/low của driver, khóa radio 16 byte, channel, SSID và mật khẩu. Nạp từng role để đọc STA MAC; đặt PEER MAC trên mỗi board thành MAC của board còn lại và nạp lại. File local là cấu hình cho board đang build; phải lưu hai bản riêng ngoài Git hoặc thay đúng MAC khi chuyển role.
+Copy \code{firmware/include/config.example.h} thành \code{config.local.h}. Kiểm tra GPIO11 (SDA), GPIO12 (SCL), GPIO6 (D3) cho tín hiệu driver; GPIO6 không phải nhãn D6 (GPIO9). Đặt logic active-high/low theo module, đổi SSID/mật khẩu AP và Basic Auth. Chỉ dùng environment standalone cho một board USB; không cần MAC, key hoặc channel của các role cũ.
 
-Không dùng MAC mẫu cho demo. Flash 4~MB/no PSRAM là cấu hình build bảo thủ của dự án, cần đối chiếu revision thật. Nếu board yêu cầu bootloader mode, dùng BOOT/RESET theo hướng dẫn của thiết bị. Không tự động nạp vào COM3/COM4 Bluetooth chỉ vì các cổng đó xuất hiện.
+Flash 4~MB/no PSRAM là cấu hình build bảo thủ của dự án, cần đối chiếu revision thật. Nếu board yêu cầu bootloader mode, dùng BOOT/RESET theo hướng dẫn của thiết bị. Không tự động nạp vào COM3/COM4 Bluetooth chỉ vì các cổng đó xuất hiện.
 
 \subsection{Cấu hình gateway và CoreIOT}
 Server lớp là \url{https://app.coreiot.io/home}. Sau đăng nhập, mở Entities $\rightarrow$ Devices, nhấn dấu cộng, tạo \code{smartroom-pc-gateway}, giữ profile mặc định cho lần thử đầu và bật Is gateway. Mở Manage credentials/Copy access token của thiết bị đó. Token là của gateway, không phải token child. Không gửi token trong cuộc trò chuyện.
 
 Chạy \code{python scripts/start_coreiot.py} tại gốc dự án. Chương trình hỏi token kín, tạo \code{runtime/coreiot_config.json} từ profile CoreIOT riêng và mở dashboard mô phỏng tại \code{127.0.0.1:8081}. Profile dùng \code{app.coreiot.io:1883}, không TLS, theo tài liệu CoreIOT; database mô phỏng cloud riêng tránh phát lại lịch sử demo local. Token chỉ truyền qua môi trường tiến trình con, không lưu cấu hình. Sau khi kết nối, tìm child \code{room-node-01} và kiểm tra Latest telemetry với \code{data_source=simulation}. Người dùng đã tự thêm switch qua Edit mode/Add widget: Initial state là time-series \code{fan}, bật/tắt gọi \code{setFan(true/false)}. RuleChain và Web notification đã chạy. Hướng dẫn REST tại \code{coreiot/UPDATE_EXISTING.md} chỉ là tùy chọn cho lần triển khai khác; không cần chạy khi đang sửa thủ công.
 
-Khi chạy phần cứng, sửa cổng Serial trong runtime config rồi thêm \code{--hardware} cho script. Với endpoint khác có TLS, dùng profile chung \code{gateway/config.example.json} và cổng/chứng chỉ do quản trị cung cấp. Đọc đầy đủ \code{coreiot/README.md} để import dashboard, gắn chain và tạo recipient/template thông báo.
+Khi chạy phần cứng, sửa serial\_port thành cổng USB của YoloUNO trong runtime config rồi thêm \code{--hardware} cho script. Với endpoint khác có TLS, dùng profile chung \code{gateway/config.example.json} và cổng/chứng chỉ do quản trị cung cấp. Đọc đầy đủ \code{coreiot/README.md} để import dashboard, gắn chain và tạo recipient/template thông báo.
 
 Để nhập token kín trong PowerShell:
 \begin{verbatim}
@@ -53,7 +53,7 @@ $env:COREIOT_TOKEN = [System.Net.NetworkCredential]::new(
 Trong terminal thực, có thể đặt phép gán token trên cùng một dòng như README. Không điền token vào source, report, ảnh chụp hoặc commit. Nếu server chỉ hỗ trợ cổng không TLS, xác nhận cấu hình lớp trước khi đổi mặc định; không tắt kiểm tra chứng chỉ để vượt lỗi hostname/CA.
 
 \section{Build, nạp và chạy}
-\subsection{Chạy mô phỏng trước khi có board}
+\subsection{Chạy mô phỏng khi không dùng board}
 \begin{verbatim}
 .venv\Scripts\python -m gateway.main --simulate
 \end{verbatim}
@@ -61,16 +61,15 @@ Mở \code{http://127.0.0.1:8080}. Trong mỗi vòng 60 giây, có 20 giây bìn
 
 \subsection{Build và nạp firmware}
 \begin{verbatim}
-pio run -d firmware
-pio run -d firmware -e sensor -t upload --upload-port COM5
+pio run -d firmware -e standalone
+pio run -d firmware -e standalone -t upload --upload-port COM5
 pio device monitor --port COM5 --baud 115200
-pio run -d firmware -e bridge -t upload --upload-port COM6
 \end{verbatim}
-COM5/COM6 là ví dụ phải thay theo máy. Nếu \code{pio} chưa có trong PATH, dùng terminal PlatformIO hoặc cài CLI vào môi trường Python. Tắt monitor đang giữ cổng bridge trước khi chạy gateway. Sensor phải có cấu hình peer của bridge và ngược lại; cùng channel và key. Cấp nguồn node A, nối USB node B với PC rồi chạy:
+COM5 là ví dụ phải thay theo cổng board thật. Nếu \code{pio} chưa có trong PATH, dùng terminal PlatformIO hoặc gọi executable tại \code{.platformio/penv/Scripts/platformio.exe} trong thư mục người dùng. Tắt monitor đang giữ cổng USB trước khi chạy gateway. Nối USB của YoloUNO với PC; để chạy local không cloud, tạo \code{runtime/config.json} từ mẫu, sửa cổng rồi chạy:
 \begin{verbatim}
 .venv\Scripts\python -m gateway.main --config runtime/config.json
 \end{verbatim}
-Để thêm cloud, sau khi nhập token và hostname đúng, thêm \code{--cloud}. Có thể dùng \code{--simulate --cloud} để thử API trước; dữ liệu phải giữ nhãn simulation và không dùng làm số đo phần cứng. Khi chạy web bridge, PC vẫn cần gateway để thực hiện yêu cầu điều khiển.
+Với tài khoản lớp đã cấu hình, dùng \code{python scripts/start_coreiot.py --hardware}, nhập token của gateway và mở \code{127.0.0.1:8081}. Dừng gateway mô phỏng trước khi chạy. Kiểm tra Latest telemetry có \code{data_source=hardware}. Điện thoại có thể vào AP \code{SmartRoom-Node}, mở \code{192.168.4.1} để xem dữ liệu và yêu cầu quạt; PC giữ Internet riêng và phải chạy gateway để cấp ID/ACK cho lệnh từ web node. Có thể dùng \code{--simulate --cloud} cho thử phần mềm, giữ nhãn simulation.
 
 \subsection{Chạy kiểm thử và dựng lại PDF}
 \begin{verbatim}
@@ -91,8 +90,8 @@ Script dựng báo cáo lấy mã môn, lớp, thành viên, tỷ lệ đóng g�
 \endfirsthead
 \hline Biểu hiện & Kiểm tra và cách xử lý \\ \hline
 \endhead
-Không có mẫu mới & Đúng COM, monitor đã đóng, cáp dữ liệu, DHT20/pin, MAC/key/channel hai board. Không sửa bằng cách tạo telemetry giả. \\ \hline
-Web bridge điều khiển không đổi quạt & PC gateway phải chạy; xem pending/failed và Serial ACK. Web bridge không tự cấp command ID. \\ \hline
+Không có mẫu mới & Đúng COM, monitor đã đóng, cáp dữ liệu, DHT20/pin, environment standalone, chân I2C11/12 và nguồn module. Không sửa bằng cách tạo telemetry giả. \\ \hline
+Web node điều khiển không đổi quạt & PC gateway phải chạy; xem pending/failed và Serial ACK. Web node không tự cấp command ID. \\ \hline
 Lệnh luôn timeout sau đổi máy & Kiểm tra DB/NVS command ID. Nếu bắt đầu đợt mới và đã xóa DB, chủ ý đồng bộ/reset NVS node; sao lưu trước. \\ \hline
 Outbox tăng & Không bật cloud, sai hostname/token/TLS hoặc chưa đăng ký child. Kiểm tra token gateway và quyền server. \\ \hline
 CoreIOT không hiện dữ liệu & Tên child chính xác, gateway Is gateway, topic Gateway API tương thích; xác minh trên Latest telemetry trước dashboard. \\ \hline

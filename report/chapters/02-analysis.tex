@@ -1,11 +1,11 @@
 \chapter{PHÂN TÍCH HỆ THỐNG}
 \section{Kiến trúc tổng thể}
-Hệ thống chọn mô hình IoT Gateway. Node A đọc DHT20 và điều khiển driver quạt; node B chuyển tiếp ESP-NOW/USB và cung cấp web cục bộ. PC tổng hợp, lưu bền, suy luận và kết nối CoreIOT. Trên cloud, sensor được đại diện bằng child device \code{room-node-01}, qua gateway \code{smartroom-pc-gateway}.
+Hệ thống chọn mô hình IoT Gateway. Một YoloUNO vừa đọc DHT20, điều khiển driver quạt, vừa cung cấp web cục bộ; node nối USB trực tiếp với PC. PC tổng hợp, lưu bền, suy luận và kết nối CoreIOT. Trên cloud, sensor được đại diện bằng child device \code{room-node-01}, qua gateway \code{smartroom-pc-gateway}.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/architecture.png}
 \caption{Kiến trúc thiết kế; mũi tên hai chiều thể hiện telemetry và điều khiển/ACK.}
 \end{figure}
-PC giúp cô lập phần kết nối cloud và AI khỏi firmware. USB Serial được chọn giữa bridge và PC để không bắt board vừa tham gia Wi-Fi Internet vừa đổi channel của ESP-NOW. PC có thể dùng Wi-Fi hoặc Ethernet riêng để ra Internet. Khi kiểm tra web bridge, người dùng có thể dùng điện thoại kết nối AP; nếu PC đổi sang AP bridge và mất Internet thì cloud tạm ngắt, outbox vẫn lưu dữ liệu.
+PC giúp cô lập phần kết nối cloud và AI khỏi firmware. USB Serial truyền telemetry, lệnh và ACK trực tiếp giữa node và PC. Board chỉ phát Wi-Fi AP cho web cục bộ; không cần kết nối Wi-Fi Internet hoặc cấu hình peer MAC. PC có thể dùng Wi-Fi hoặc Ethernet riêng để ra Internet. Khi kiểm tra web trên node, người dùng có thể dùng điện thoại kết nối AP; nếu PC đổi sang AP của node và mất Internet thì cloud tạm ngắt, outbox vẫn lưu dữ liệu.
 
 \section{Phân rã chức năng}
 Thu thập gồm đọc, kiểm tra mã lỗi, đóng gói, truyền và giải mã. Giám sát gồm kiểm tra cấu trúc, loại trùng, lưu đọc gần nhất và hiển thị. Phát hiện sự kiện gồm ngưỡng, hysteresis, AI và ghi journal. Điều khiển gồm kiểm tra tham số, cấp ID, retry, áp dụng GPIO, ACK và trả kết quả cho nguồn yêu cầu.
@@ -21,9 +21,9 @@ DHT20 được chọn vì có hai đại lượng trên cùng bus I2C và tài l
 T01 không được đăng ký vì đề bài yêu cầu cảm biến I2C \emph{trên Tasmota}. Việc sử dụng I2C trong Arduino không đáp ứng điều kiện đó. Đây là khác biệt cần nêu rõ khi ánh xạ tiêu chí.
 
 \subsection{Lớp truyền thông}
-ESP-NOW phục vụ liên kết node A--B, ánh xạ T06. Theo Espressif, peer cần được đăng ký và hai thiết bị phải ở channel thích hợp; khóa LMK bảo vệ unicast khi mã hóa được bật \cite{espnow}. Dự án cấu hình peer MAC tĩnh, channel 1 và key 16 byte phải thay khi triển khai. Khung riêng 25 byte nằm dưới giới hạn 250 byte của phiên bản ESP-NOW dùng trong build.
+Phương án chính dùng USB, không đăng ký ESP-NOW (T06). Các environment hai board cũ được giữ riêng để có thể mở rộng về sau, không nằm trong luồng build/demo mặc định. Không cần peer MAC, channel hoặc khóa radio cho environment standalone.
 
-Gói có magic, version, type, boot, seq, command ID, nhiệt độ, độ ẩm và trạng thái fan. MAC nguồn được lọc; header và kích thước được kiểm tra. Telemetry không có retry ở tầng ứng dụng; mất gói cần đo bằng khoảng sequence theo từng boot. Lệnh được PC retry cùng ID để node không thực hiện lặp tác động.
+I2C dành cho DHT20, còn GPIO6 dành cho tín hiệu driver quạt. Hai chức năng dùng chân khác nhau và được phục vụ luân phiên trong vòng lặp có lịch lấy mẫu bằng millis; không chờ hai giây bằng delay. Đọc DHT20 vẫn là lời gọi đồng bộ, nên chưa khẳng định mọi tác vụ chạy song song hoàn toàn hoặc có bảo đảm thời gian thực. Chập mạch phụ thuộc đấu dây/nguồn, không được giải quyết chỉ bằng cách tăng số board: cần đúng điện áp, mass theo module và driver chịu tải phù hợp.
 
 USB dùng JSON một dòng một bản tin (JSONL). MQTT dùng QoS 1; token là của gateway. Mã hỗ trợ TLS với kiểm chứng CA hệ thống khi server cung cấp endpoint phù hợp. Với server lớp \code{app.coreiot.io}, profile riêng dùng cổng 1883 không TLS theo tài liệu chính thức \cite{coreiotconnect}. Paho cung cấp vòng lặp mạng và thông tin xác nhận publish \cite{paho}. Xác nhận broker không chứng minh cơ cấu vật lý đã chạy.
 
@@ -47,11 +47,11 @@ CoreIOT được chuẩn bị dashboard dựa trên template (T11), RuleChain (T
 \caption{Ánh xạ tính năng với danh sách chấm điểm}
 \begin{tabular}{|P{1.1cm}|P{5.8cm}|P{3.3cm}|P{4.3cm}|}
 \hline Tính năng & Vai trò & Mã công nghệ & Khối thực hiện \\ \hline
-F01 & Cảm biến gửi dữ liệu không dây & T06 & Node A $\rightarrow$ B \\ \hline
+F01 & Cảm biến gửi dữ liệu USB & T08 & YoloUNO $\rightarrow$ PC \\ \hline
 F02 & Tổng hợp và giám sát local & T08, T10 & PC gateway \\ \hline
 F03 & Phát hiện/ghi cảnh báo; xử lý cloud & T12, T13, N06 & PC và CoreIOT \\ \hline
 F04 & Phân tích AI trên gateway & T09 & PC CPU \\ \hline
-F05 & Điều khiển có ACK, web trên board & T07, T08, T10 & Hai board và PC \\ \hline
+F05 & Điều khiển có ACK, web trên board & T07, T08, T10 & YoloUNO và PC \\ \hline
 F06 & Telemetry/RPC theo child qua gateway & T08, T15 & PC và CoreIOT \\ \hline
 F07 & Giao diện template và RuleChain & T11, T12, T13 & CoreIOT \\ \hline
 F08 & Journal sự kiện và xuất CSV & T10, N06 & Dashboard/SQLite \\ \hline
@@ -64,14 +64,14 @@ SQLite, HTTP/JSONL và thư viện Python là công cụ triển khai, không đ
 
 \section{Danh sách phần cứng}
 \begin{table}[H]\centering\small
-\caption{Cấu hình phần cứng dự kiến cần lấy tại lớp}
+\caption{Cấu hình phần cứng của phương án một board}
 \begin{tabular}{|c|P{4.5cm}|P{2.9cm}|c|P{5.6cm}|}
 \hline STT & Thành phần & Giao tiếp & SL & Vai trò / điều kiện \\ \hline
-1 & YoloUNO ESP32-S3 & I2C/GPIO/ESP-NOW & 2 & Một sensor/actuator, một bridge; xác nhận revision/pinout. \\ \hline
+1 & YoloUNO ESP32-S3 & I2C/GPIO/USB & 1 & Cảm biến, quạt và web chung board; xác nhận revision/pinout. \\ \hline
 2 & Module DHT20 & I2C & 1 & Đo nhiệt độ/độ ẩm; đối chiếu nguồn cấp và pull-up module. \\ \hline
 3 & Quạt DC thấp áp và driver & GPIO vào driver & 1 bộ & Driver tương thích logic 3,3 V; không cấp tải từ GPIO. \\ \hline
-4 & Cáp USB dữ liệu & USB CDC & 2 & Nạp và nối bridge; đóng monitor trước khi gateway mở cổng. \\ \hline
-5 & Máy tính có Internet & USB + mạng & 1 & Python, SQLite, AI, MQTT/TLS và HTTP. \\ \hline
+4 & Cáp USB dữ liệu & USB CDC & 1 & Nạp và nối node; đóng monitor trước khi gateway mở cổng. \\ \hline
+5 & Máy tính có Internet & USB + mạng & 1 & Python, SQLite, AI, MQTT và HTTP. \\ \hline
 \end{tabular}
 \end{table}
 Chưa chốt chi phí vì phần cứng dùng từ lớp và chưa xác nhận danh mục module thực tế. Dự án không yêu cầu mua thêm thiết bị chỉ để tăng số lượng mã chấm điểm.

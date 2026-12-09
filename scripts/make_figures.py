@@ -45,21 +45,19 @@ def arrow(ax, start, end, label="", bi=True):
 fig, ax = plt.subplots(figsize=(10, 5.5))
 ax.set(xlim=(0, 12), ylim=(0, 6))
 ax.axis("off")
-box(ax, 0.2, 3.6, 2, 1.5, "Node A / YoloUNO\nDHT20 (I2C)\nFan driver (GPIO)")
-box(ax, 3.4, 3.6, 2, 1.5, "Node B / YoloUNO\nESP-NOW bridge\nLocal web server")
-box(ax, 6.7, 3.6, 2, 1.5, "PC gateway\nPython + SQLite\nIsolation Forest")
-box(ax, 9.8, 3.6, 2, 1.5, "CoreIOT\nGateway + child\nDashboard / alarms")
-arrow(ax, (2.25, 4.35), (3.35, 4.35), "ESP-NOW")
-arrow(ax, (5.45, 4.35), (6.65, 4.35), "USB JSONL")
-arrow(ax, (8.75, 4.35), (9.75, 4.35), "MQTT/TLS")
-box(ax, 3.4, 0.8, 2, 1.2, "Browser on AP\n192.168.4.1", "#f0f3e4")
-box(ax, 6.7, 0.8, 2, 1.2, "Local dashboard\n127.0.0.1:8080", "#f0f3e4")
-arrow(ax, (4.4, 2.05), (4.4, 3.55), "HTTP")
-arrow(ax, (7.7, 2.05), (7.7, 3.55), "HTTP")
+box(ax, 0.2, 3.6, 2.9, 1.5, "One YoloUNO / USB node\nDHT20 (I2C) + fan driver\nLocal web server")
+box(ax, 4.6, 3.6, 2.9, 1.5, "PC gateway\nPython + SQLite\nIsolation Forest")
+box(ax, 9, 3.6, 2.8, 1.5, "CoreIOT\nGateway + child\nDashboard / alarms")
+arrow(ax, (3.15, 4.35), (4.55, 4.35), "USB JSONL")
+arrow(ax, (7.55, 4.35), (8.95, 4.35), "MQTT 1883")
+box(ax, 0.2, 0.8, 2.9, 1.2, "Browser on node AP\n192.168.4.1", "#f0f3e4")
+box(ax, 4.6, 0.8, 2.9, 1.2, "PC dashboard\n127.0.0.1:8081 (cloud)", "#f0f3e4")
+arrow(ax, (1.65, 2.05), (1.65, 3.55), "HTTP")
+arrow(ax, (6.05, 2.05), (6.05, 3.55), "HTTP")
 ax.text(
     6,
     0.25,
-    "Telemetry: A -> B -> PC -> CoreIOT   |   Control + device ACK: reverse path",
+    "Telemetry: node -> PC -> CoreIOT   |   Control + device ACK: reverse path",
     ha="center",
     fontsize=10,
 )
@@ -72,7 +70,7 @@ ax.set(xlim=(0, 12), ylim=(0, 6))
 ax.axis("off")
 box(ax, 4.4, 4.6, 3.2, 1, "SmartRoom")
 for x, title, detail in [
-    (0.1, "F01: acquisition", "DHT20 -> validate -> radio"),
+    (0.1, "F01: acquisition", "DHT20 -> validate -> USB"),
     (3.15, "F02: monitoring", "USB -> SQLite -> chart"),
     (6.2, "F03/F04: events", "AI + threshold -> journal"),
     (9.25, "F05/F06: remote", "RPC -> ACK -> cloud"),
@@ -94,8 +92,10 @@ box(
     2.3,
     2.7,
     2.3,
-    "YoloUNO Node A\n\nGPIO11 (proposed SDA)\nGPIO12 (proposed SCL)\nGPIO6 (driver input)\nGND",
+    "One YoloUNO USB node\n\nGPIO11 (SDA)\nGPIO12 (SCL)\nGPIO6 / D3 (driver)\nGND",
 )
+box(ax, 0.4, 5, 2.7, 0.7, "PC gateway / USB")
+arrow(ax, (1.75, 4.65), (1.75, 4.95), bi=True)
 box(ax, 5, 3.7, 2.7, 1.1, "DHT20 module\nSDA / SCL / 3V3 / GND")
 box(ax, 5, 1.7, 2.7, 1.1, "3.3 V logic driver\nIN / GND / DC supply")
 box(ax, 9, 1.7, 2.3, 1.1, "Low-voltage fan\nDC supply via driver")

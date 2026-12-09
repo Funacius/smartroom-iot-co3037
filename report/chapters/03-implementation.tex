@@ -2,48 +2,47 @@
 \section{Phần cứng và sơ đồ nối dây}
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/wiring_proposed.png}
-\caption{Sơ đồ nối dây đề xuất, chưa phải ảnh mạch đã lắp.}
+\caption{Một YoloUNO nối DHT20 và driver quạt; sơ đồ đề xuất, chưa phải ảnh mạch đã lắp.}
 \end{figure}
-Chân đề xuất là GPIO11 cho SDA, GPIO12 cho SCL và GPIO6 cho tín hiệu driver. Các số này là GPIO thô của ESP32, không tự đồng nhất với nhãn D11/D12/D6 trên board. Trước khi nạp phải đối chiếu sơ đồ board thực tế, cổng I2C và thông số module. Đầu vào driver cần nhận mức logic 3,3~V; nguồn tải quạt cấp qua driver và mass tham chiếu theo module.
+Theo pinout OhStem, SDA là GPIO11, SCL là GPIO12; GPIO6 ứng với D3, còn nhãn D6 ứng với GPIO9 \cite{yolopinout}. Dự án chọn GPIO6 cho tín hiệu driver, không cắm nhầm sang D6. Trước khi cấp điện phải đối chiếu board thực tế và thông số module. Driver cần nhận logic 3,3~V; nguồn tải quạt cấp qua driver, mass tham chiếu theo module, không cấp quạt từ GPIO. Chưa xác định loại driver/quạt ở lab nên chưa coi sơ đồ là lắp ráp đã kiểm chứng.
 
-Board definition \code{firmware/boards/yolo_uno.json} là cấu hình build riêng của dự án: ESP32-S3, 240~MHz, flash 4~MB, DIO, không bật PSRAM và dùng variant generic với GPIO khai báo tường minh. Đây không phải khẳng định mọi phiên bản YoloUNO đều có cùng dung lượng flash. Mục đích là build trong cấu hình bộ nhớ bảo thủ; xác nhận revision và khả năng boot vẫn cần board thật.
+Board definition \code{firmware/boards/yolo_uno.json} là cấu hình build riêng: ESP32-S3, 240~MHz, flash 4~MB, DIO, không bật PSRAM và dùng variant generic với GPIO khai báo tường minh. Đây không phải khẳng định mọi revision YoloUNO đều có cùng dung lượng flash. Cấu hình bộ nhớ bảo thủ đã build, còn khả năng boot phải xác nhận trên board thật.
 
 \section{Firmware thiết bị}
-\subsection{Node cảm biến/điều khiển và bridge (T06)}
-Firmware dùng chung \code{main.cpp} với hai environment PlatformIO: \code{sensor} đặt \code{ROLE_SENSOR=1}, \code{bridge} đặt bằng 0. Ghim \code{espressif32@6.13.0}, Arduino-ESP32 2.0.17, ArduinoJson 6.21.5 và DHT20 0.3.2 để callback ESP-NOW và API không đổi ngoài dự kiến. Hai firmware đã build thành công; log ở \code{evidence/firmware_build.log}.
+\subsection{Một node USB dùng chung cho cảm biến và quạt}
+Environment mặc định \code{standalone} chỉ biên dịch \code{firmware/src/standalone.cpp}. Firmware đọc DHT20, điều khiển GPIO, cung cấp web và truyền JSONL trực tiếp qua USB với PC; không khởi tạo ESP-NOW. PlatformIO ghim \code{espressif32@6.13.0}, Arduino-ESP32 2.0.17, ArduinoJson 6.21.5 và DHT20 0.3.2. Build ngày 09/12 thành công; log ở \code{evidence/firmware_build.log}.
 
-Sau boot, node đưa đầu ra quạt về tắt, tạo boot ID ngẫu nhiên, khởi tạo Wi-Fi/ESP-NOW, thêm peer với MAC và khóa cấu hình. Node sensor mở I2C, đọc DHT20 mỗi 2 giây. Chỉ khi mã trả về thành công mới đóng gói telemetry; khi lỗi, dừng phát mẫu đó và đưa đầu ra về tắt. Không thay một lần đọc lỗi bằng số 0 hoặc giá trị được sinh.
+Sau boot, firmware đặt mức điện tắt trước khi mở chân output, tạo boot ID ngẫu nhiên và đọc command ID cuối từ NVS. I2C được mở ở GPIO11/12. Lịch \code{millis()} lấy mẫu mỗi 2 giây; giữa các lần lấy mẫu, loop xử lý Serial, web và thời hạn quạt. Lời gọi đọc DHT20 vẫn đồng bộ, không phải xử lý song song hoàn toàn. Chưa đo độ trễ vòng lặp thực tế khi vừa đọc cảm biến vừa thao tác web/quạt.
 
-Bridge giải mã gói nhận và xuất Serial JSONL. Callback Wi-Fi chỉ kiểm tra MAC/độ dài/header rồi đẩy vào hàng đợi FreeRTOS tối đa 12 gói; JSON, Serial, ghi NVS và xử lý web nằm trong loop. Nếu hàng đợi đầy, gói có thể bị bỏ; sequence giúp nhận diện tình huống này trong phép đo thực.
+Chỉ khi \code{read()} thành công và giá trị hữu hạn trong miền chấp nhận mới phát telemetry. Khi lỗi, node tắt đầu ra quạt và không sinh số đo thay thế; web báo \code{sensor_ok=false}, PC sẽ stale nếu không có mẫu mới. Hai chức năng dùng bus I2C và GPIO riêng; cần kiểm tra nguồn/driver để tải quạt không làm sụt nguồn hoặc nhiễu dữ liệu cảm biến.
 
-Lệnh quạt dùng \emph{set trạng thái}, không dùng toggle. Node ghi command ID cuối vào NVS; ID lặp chỉ được ACK trạng thái đầu ra hiện tại, không áp dụng lại lệnh. Nếu bật quạt, lệnh có lease 30 giây rồi firmware tự đưa đầu ra về tắt. Telemetry tiếp theo công bố trạng thái mới. Khi lỗi cảm biến, đầu ra cũng tắt. Đây là chính sách của mô hình DC thí nghiệm, chưa phải chiến lược điều khiển thông gió hoàn chỉnh.
+Lệnh quạt đặt trạng thái boolean, không toggle. ID tăng phải ghi NVS thành công trước khi áp dụng; ID cũ bị từ chối. ID lặp chỉ ACK đầu ra hiện tại, không áp dụng lại và không gia hạn lease. Khi bật, quạt có lease 30 giây rồi tự tắt; lỗi cảm biến cũng đưa đầu ra về tắt. Telemetry sau đó công bố trạng thái mới. ACK xác nhận đầu ra firmware, chưa phải đo tốc độ hay dòng điện quạt.
 
 \subsection{Web server trên thiết bị (T07)}
-Bridge chạy \code{WebServer} cổng 80, tạo AP \code{SmartRoom-Bridge}. Sau khi kết nối AP, trình duyệt mở \code{192.168.4.1}; trang tự viết lấy dữ liệu từ \code{/api/state}, hiển thị nhiệt độ, độ ẩm, fan và tuổi dữ liệu. API \code{/api/fan} nhận boolean và gửi \code{local_command} qua USB tới PC để dùng cùng cơ chế cấp ID/retry/ACK. Vì vậy điều khiển từ web bridge yêu cầu PC gateway đang chạy; trang vẫn xem được dữ liệu radio nếu PC ngừng.
+Node chạy \code{WebServer} cổng 80, AP \code{SmartRoom-Node}. Điện thoại kết nối AP và mở \code{192.168.4.1}; trang tự viết đọc \code{/api/state}, hiển thị nhiệt độ, độ ẩm, quạt và tuổi dữ liệu. API \code{/api/fan} nhận boolean, phát \code{local_command} qua USB tới PC để cấp ID và dùng chung retry/ACK với lệnh cloud. HTTP 202 chỉ xác nhận gửi yêu cầu. Điều khiển cần PC gateway đang chạy; đọc DHT20, xem web và lease tắt quạt vẫn chạy khi PC ngừng.
 
-Trang yêu cầu Basic Auth; mật khẩu AP, mật khẩu quản trị và khóa radio mẫu phải thay trong cấu hình local. Basic Auth trên HTTP không thay thế HTTPS; cấu hình này chỉ phục vụ mạng AP lab riêng. Hiện có bằng chứng build, chưa có screenshot web chạy trên board nên chưa nhận T07 hoàn tất.
+Trang yêu cầu Basic Auth; đổi mật khẩu AP và quản trị trong cấu hình local. Basic Auth qua HTTP chỉ phù hợp AP lab riêng, không thay thế HTTPS. Đã có bằng chứng build; chưa có ảnh web chạy trên board nên T07 chưa được coi là hoàn tất.
 
 \section{Truyền thông giữa các thiết bị}
 \begin{table}[H]\centering\small
-\caption{Khung ESP-NOW phiên bản 1, tổng cộng 25 byte}
-\begin{tabular}{|P{4cm}|P{2.3cm}|P{8cm}|}
-\hline Trường & Số byte & Ý nghĩa \\ \hline
-magic, version, type & 2 + 1 + 1 & Nhận diện giao thức; telemetry/command/ACK. \\ \hline
-boot, seq & 4 + 4 & Phiên khởi động và số thứ tự telemetry. \\ \hline
-commandId & 4 & ID bền từ PC; đi qua bridge không thay đổi. \\ \hline
-temperature, humidity & 4 + 4 & Số thực float hai đại lượng. \\ \hline
-fan & 1 & Boolean mã hóa thành 0/1. \\ \hline
+\caption{Giao thức USB JSONL của node và PC, 115.200 baud}
+\begin{tabular}{|P{3cm}|P{4.2cm}|P{7.1cm}|}
+\hline Loại & Chiều truyền & Nội dung chính \\ \hline
+telemetry & YoloUNO $\rightarrow$ PC & device, boot, seq, temperature, humidity, fan, data\_source=hardware. \\ \hline
+command & PC $\rightarrow$ YoloUNO & id nguyên dương và value boolean. \\ \hline
+ack & YoloUNO $\rightarrow$ PC & id lệnh và value đầu ra hiện tại. \\ \hline
+local\_command & Web node $\rightarrow$ PC qua USB & value boolean; PC cấp ID rồi gửi command trở lại node. \\ \hline
 \end{tabular}
 \end{table}
-Hai board cùng kiến trúc ESP32-S3 nên khung packed dùng định dạng little-endian hiện tại. Nếu bổ sung nền tảng khác cần serialization độc lập endian. Chống trùng tại PC dùng \code{(device,boot,seq)}; trong cùng boot, sequence không tăng sẽ bị bỏ. Boot ID ngẫu nhiên 32 bit có xác suất va chạm, và sequence 32 bit có thể wrap sau thời gian rất dài; phiên bản hiện tại chưa xử lý các trường hợp biên này thành giao thức tổng quát.
+Mỗi bản tin là một object JSON kết thúc bằng newline. Node giới hạn độ dài dòng và công việc đọc Serial mỗi vòng; dòng quá dài bị bỏ đến newline kế tiếp. Gateway ghép các lần đọc bị chia, bỏ log boot không phải JSON và từ chối dữ liệu sai cấu trúc. Chống trùng dùng \code{(device,boot,seq)}; sequence cũ trong cùng boot bị bỏ. Boot ngẫu nhiên 32 bit vẫn có xác suất va chạm, và sequence có giới hạn 32 bit; đây chưa phải giao thức tổng quát cho mọi vòng đời thiết bị.
 
-Ví dụ telemetry từ USB:
+Ví dụ một mẫu USB hợp lệ:
 \begin{verbatim}
 {"type":"telemetry","device":"room-node-01",
  "boot":1234,"seq":8,"temperature":27.6,
- "humidity":61.2,"fan":false}
+ "humidity":61.2,"fan":false,"data_source":"hardware"}
 \end{verbatim}
-Gateway chấp nhận một dòng bị chia nhiều lần đọc Serial, bỏ log boot không phải JSON, từ chối object sai cấu trúc và giới hạn buffer. Giới hạn vật lý và tỷ lệ mất gói ESP-NOW chưa được đo. Bằng chứng cần bổ sung là log đồng thời ở hai board với cùng boot/seq và các phép đo khoảng cách, không phải ảnh build.
+Các role \code{sensor}/\code{bridge} và khung ESP-NOW cũ vẫn được giữ để mở rộng tùy chọn \cite{espnow}; chúng bị loại khỏi build standalone bằng source filter, không cần nạp và không dùng đăng ký điểm T06 trong phương án chính. Bằng chứng còn cần thu là USB JSONL thật, DHT20 và quạt hoạt động đồng thời, ACK và ảnh nối dây.
 
 \section{IoT Gateway}
 \subsection{Thu thập, lưu trữ và đường điều khiển (T08, T15)}
@@ -59,7 +58,7 @@ Topic: v1/gateway/telemetry
   "anomaly":false,"threshold_alarm":false,
   "data_source":"hardware"}}]}
 \end{verbatim}
-Timestamp là thời gian PC nhận, không phải thời điểm cảm biến lấy mẫu đã đồng bộ clock. Vì vậy không thể suy ra độ trễ radio hoặc end-to-end từ phép trừ timestamp không cùng hệ quy chiếu.
+Timestamp là thời gian PC nhận, không phải thời điểm cảm biến lấy mẫu đã đồng bộ clock. Vì vậy không thể suy ra độ trễ USB hoặc end-to-end từ phép trừ timestamp không cùng hệ quy chiếu.
 
 Outbox chỉ xóa sau khi Paho báo PUBACK QoS 1. Nếu broker đã nhận và PC tắt trước khi xóa, bản tin có thể gửi lại; hệ thống có ngữ nghĩa \emph{at least once}. PUBACK không xác nhận RuleChain hoặc widget đã cập nhật. Hiện readings/events chưa có chính sách lưu trữ cuốn chiếu nên cần theo dõi ổ đĩa khi chạy lâu.
 
@@ -147,7 +146,7 @@ AI Availability & Status widget; \code{ai_available} & True: MODEL READY; false:
 Anomaly Score & Value card; \code{anomaly_score} & Score 4 chữ số thập phân, không có đơn vị; giá trị âm được model đánh dấu bất thường. \\ \hline
 Anomaly Detection & Status widget; \code{anomaly} & Cờ true: ANOMALY, nền đỏ; false: NORMAL, nền xanh. Export dùng điều kiện On khi kết quả bằng false. \\ \hline
 Inference Time & Value card; \code{inference_ms} & Thời gian suy luận trên PC, đơn vị ms; không phải độ trễ sensor--cloud. \\ \hline
-Data Source & Value card; \code{data_source} & Hiện simulation để nhận biết dữ liệu sinh; hardware chỉ khi thật sự chạy từ bridge. \\ \hline
+Data Source & Value card; \code{data_source} & Hiện simulation để nhận biết dữ liệu sinh; hardware chỉ khi thật sự nhận USB từ node. \\ \hline
 Fan & Single Switch; \code{fan} & Đọc trạng thái fan và gửi \code{setFan} boolean; đồng bộ hai chiều đã kiểm tra với node mô phỏng. \\ \hline
 \end{longtable}
 

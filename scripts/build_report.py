@@ -41,6 +41,14 @@ ai = json.loads((ROOT / "evidence/ai_metrics.json").read_text(encoding="utf-8"))
 extended_ai = json.loads((ROOT / "evidence/ai_evaluation.json").read_text(encoding="utf-8"))
 bench = json.loads((ROOT / "evidence/software_metrics.json").read_text(encoding="utf-8"))
 suite = ET.parse(ROOT / "evidence/pytest.xml").getroot().find("testsuite")
+verification = json.loads((ROOT / "evidence/verification.json").read_text(encoding="utf-8"))
+firmware = verification.get("firmware_build", {})
+firmware_log = (ROOT / "evidence/firmware_build.log").read_text(encoding="utf-8")
+ram = re.search(r"RAM:.*used (\d+) bytes from (\d+) bytes", firmware_log)
+flash = re.search(r"Flash:.*used (\d+) bytes from (\d+) bytes", firmware_log)
+if (firmware.get("exit_code") != 0 or "standalone" not in firmware.get("command", [])
+        or "Processing standalone" not in firmware_log or not ram or not flash):
+    raise SystemExit("Record a successful standalone build with scripts/verify.py --firmware first")
 macros = {
     "CourseCode": meta["course_code"],
     "ClassCode": meta["class_code"],
@@ -52,6 +60,9 @@ macros = {
     "RepoURL": meta["repository"],
     "TestCount": suite.get("tests"),
     "TestFailures": suite.get("failures"),
+    "FirmwareRAM": f"{int(ram[1]):,}".replace(",", "."),
+    "FirmwareFlash": f"{int(flash[1]):,}".replace(",", "."),
+    "FirmwarePartition": f"{int(flash[2]):,}".replace(",", "."),
     "AIAccuracy": f"{100 * ai['classification']['accuracy']:.2f}",
     "AIPrecision": f"{100 * ai['classification']['1']['precision']:.2f}",
     "AIRecall": f"{100 * ai['classification']['1']['recall']:.2f}",
@@ -215,6 +226,9 @@ if dashboard_audit["failed"] or hashlib.sha256(dashboard_export.read_bytes()).he
             "grid_tables_checked": grid_table_count,
             "output_file": str(destination.relative_to(ROOT)).replace("\\", "/"),
             "test_count": int(suite.get("tests")),
+            "firmware_environment": "standalone",
+            "firmware_ram_bytes": int(ram[1]),
+            "firmware_flash_bytes": int(flash[1]),
             "ai_model_sha256": extended_ai["model_sha256"],
             "coreiot_ai_cards_documented": ai_cards_documented,
             "latest_coreiot_screenshot_available": "SmartRoom_Dashboard_20261126.png" in coreiot_images,

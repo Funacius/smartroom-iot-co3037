@@ -94,7 +94,7 @@ Mã môn & \CourseCode. \\ \hline
 Lớp & \ClassCode. \\ \hline
 Tài liệu gốc & \code{Project_Annoucement_IoT.pdf} và \code{IoTReport_Template.docx}. \\ \hline
 \end{longtable}
-\notice{Các kết quả phần mềm và minh chứng ngày 26/11/2026 gồm switch web--CoreIOT đồng bộ hai chiều, RPC applied, dừng/chạy lại gateway khôi phục đồng bộ và đánh giá AI mở rộng trên dữ liệu sinh. Bản báo cáo ngày 03/12/2026 ghi mã môn CO3037, lớp CC01 và tỷ lệ đóng góp 50/50 do nhóm xác nhận. Hai firmware đã build nhưng nhóm hiện chưa có mạch để nạp và đo phần cứng. Ảnh/export được giữ theo ngày thu; video demo chưa được cung cấp.}
+\notice{Các kết quả phần mềm và minh chứng ngày 26/11/2026 gồm switch web--CoreIOT đồng bộ hai chiều, RPC applied, dừng/chạy lại gateway khôi phục đồng bộ và đánh giá AI mở rộng trên dữ liệu sinh. Bản báo cáo ngày 09/12/2026 ghi mã môn CO3037, lớp CC01 và tỷ lệ đóng góp 50/50 do nhóm xác nhận. Phương án chính dùng một YoloUNO nối USB với PC, firmware standalone đã build. Nhóm đã tiếp cận thiết bị tại lab, nhưng chưa có log nạp/chạy và số đo phần cứng trong bộ minh chứng. Ảnh/export được giữ theo ngày thu; video demo chưa được cung cấp.}
 
 \chapter*{BẢNG PHÂN CÔNG CÔNG VIỆC}
 \addcontentsline{toc}{chapter}{Bảng phân công công việc}
@@ -104,7 +104,7 @@ Hai thành viên xác nhận \textbf{phân chia công việc và tỷ lệ đón
 \endfirsthead
 \hline STT & Họ và tên & MSSV & Công việc phụ trách & Tỷ lệ \\ \hline
 \endhead
-1 & \MemberOneName & \MemberOneID & Firmware cảm biến/bridge; ESP-NOW (T06); web trên board (T07); phụ trách tích hợp phần cứng; quản lý mã nguồn và commit GitHub; cùng kiểm thử, viết báo cáo. & \MemberOneShare\% \\ \hline
+1 & \MemberOneName & \MemberOneID & Firmware một node USB, cảm biến và điều khiển quạt; web trên board (T07); phụ trách tích hợp phần cứng; quản lý mã nguồn và commit GitHub; cùng kiểm thử, viết báo cáo. & \MemberOneShare\% \\ \hline
 2 & \MemberTwoName & \MemberTwoID & Gateway (T08), AI (T09), dashboard (T10, N06); cấu hình CoreIOT (T11--T13, T15); tổng hợp kết quả đánh giá; cùng kiểm thử, viết báo cáo và chuẩn bị demo. & \MemberTwoShare\% \\ \hline
 \end{longtable}
 Tổng tỷ lệ đóng góp: 100\%. Lịch sử commit được quản lý tập trung bởi \RepositoryMaintainer; công việc dự án được hai thành viên thực hiện theo tỷ lệ 50/50. Cả hai cùng nắm luồng dữ liệu, điều khiển và phần mình phụ trách để trình bày khi bảo vệ. Phạm vi trợ giúp AI được khai báo ở phụ lục.
@@ -123,8 +123,8 @@ T02 & Modbus RS485 & 1 & Không & 2.4 & Không có thiết bị RS485. \\ \hline
 T03 & Cảm biến BLE & 1,5 & Không & 2.4 & Không dùng BLE. \\ \hline
 T04 & TinyML trên board & 1 & Không & 3.5 & AI đặt trên PC, không phải TinyML. \\ \hline
 T05 & Công cụ TinyML & 1 & Không & 3.5 & Không xuất model cho board. \\ \hline
-T06 & ESP-NOW & 1,5 & Build & 3.3 & \code{firmware/src/main.cpp}; log build. Thiếu log hai board thực. \\ \hline
-T07 & Web trên thiết bị & 1 & Build & 3.2.2 & WebServer trong firmware bridge. Thiếu ảnh/trình diễn board. \\ \hline
+T06 & ESP-NOW & 1,5 & Không & 3.3 & Phương án chính dùng USB. Mã hai role cũ chỉ giữ tùy chọn; không đăng ký T06. \\ \hline
+T07 & Web trên thiết bị & 1 & Build & 3.2.2 & WebServer trong firmware standalone. Thiếu ảnh/trình diễn board. \\ \hline
 T08 & Gateway PC hai chiều & 1 & Phần mềm & 3.4 & Telemetry và RPC cloud mô phỏng đã chạy; thiếu USB/phần cứng thật. \\ \hline
 T09 & AI trên gateway & 1 & Phần mềm & 3.5 & \code{ai_evaluation.json}; so sánh ngưỡng, dịch phân bố, test model thật; chưa có dữ liệu thực. \\ \hline
 T10 & Giao diện gateway & 1 & Phần mềm & 3.4 & Switch, kiểm tra Chrome và ACK mô phỏng; đồng bộ RPC hai chiều. \\ \hline
@@ -149,7 +149,7 @@ N06 & Dashboard riêng ghi sự kiện & 1 & Phần mềm & 3.7 & Dashboard HTML
 N07 & ThingsBoard tự triển khai & 1 & Không & 3.7 & Dùng CoreIOT của lớp; không dựng server cục bộ. \\ \hline
 \end{longtable}
 \normalsize
-Tổng công nghệ \textbf{mục tiêu} của T06--T13 (trừ T14) và T15 là 10 điểm trước trần; tối đa được tính 8. N06 có mục tiêu 1 điểm. Báo cáo tối đa 2 điểm. Theo đề bài \cite{assignment}, điểm cuối là
+Tổng công nghệ \textbf{mục tiêu} của T07--T13 và T15 là 8,5 điểm trước trần; tối đa được tính 8. N06 có mục tiêu 1 điểm. Báo cáo tối đa 2 điểm. Theo đề bài \cite{assignment}, điểm cuối là
 \[
 \min\!\left(10,\;\min(8,\Sigma T)+R+\min(1,\Sigma N)\right),\quad 0\leq R\leq2.
 \]

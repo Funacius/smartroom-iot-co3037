@@ -4,7 +4,7 @@ Một phòng học có thể cần quan sát nhiệt độ, độ ẩm và trạ
 
 Đây là bài toán thiết kế kỹ thuật trong phạm vi môn học; nhóm chưa khảo sát định lượng mức độ phổ biến tại trường và không đưa ra số liệu tiết kiệm điện hay cải thiện sức khỏe chưa đo. Hai đại lượng nhiệt độ/độ ẩm không đủ kết luận chất lượng không khí, nồng độ CO$_2$ hoặc hiệu quả thông gió. Ngưỡng 32~°C và 80~\%RH là tham số trình diễn có thể cấu hình, không phải giới hạn sức khỏe do dự án xác lập.
 
-YoloUNO tích hợp ESP32-S3 và các cổng kết nối phục vụ mô hình cảm biến/điều khiển; tài liệu OhStem hướng dẫn DHT20 gắn vào cổng I2C của board \cite{ohstem}. ESP-NOW hỗ trợ trao đổi dữ liệu trực tiếp giữa ESP32 \cite{espnow}. Hai đặc điểm này phù hợp với yêu cầu nhiều thiết bị của đề bài \cite{assignment}, trong đó một board đo/điều khiển và board còn lại làm cầu nối đến PC.
+YoloUNO tích hợp ESP32-S3 và các cổng kết nối phục vụ mô hình cảm biến/điều khiển; tài liệu OhStem hướng dẫn DHT20 gắn vào cổng I2C của board \cite{ohstem}. Phương án chính tích hợp một YoloUNO, DHT20, driver/quạt và PC gateway qua USB. Cảm biến dùng I2C, đầu ra quạt dùng GPIO riêng; firmware phục vụ lấy mẫu, điều khiển và web trong cùng vòng lặp. Đề bài yêu cầu nhiều thiết bị phối hợp \cite{assignment} nhưng không nêu rõ số board tối thiểu; báo cáo mô tả đúng cấu hình này để giảng viên đánh giá phạm vi đáp ứng.
 
 \section{Các giải pháp liên quan}
 Nhóm đối chiếu ba hướng triển khai từ tài liệu chính thức. Mẫu DHT20 của OhStem là cơ sở xác định vai trò và cách nối cảm biến \cite{ohstem}; thư viện DHT20 cung cấp API đọc và mã lỗi \cite{dht20}. Dashboard Thermostats của ThingsBoard cung cấp widget giám sát có sẵn, được tái sử dụng có ghi nguồn \cite{tbtemplate}. Gateway API mô tả cách đại diện nhiều thiết bị con bằng một kết nối MQTT \cite{gatewayapi}. Isolation Forest là lựa chọn thuật toán phát hiện điểm dữ liệu khác biệt với phân bố huấn luyện \cite{isolation}.
@@ -22,7 +22,7 @@ Gateway + dashboard template & Gom dữ liệu và RPC của child; có widget c
 Khoảng trống nhóm tập trung là làm rõ sự khác nhau giữa ``đã gửi lệnh'', ``broker đã nhận'' và ``node đã áp dụng'', đồng thời cung cấp minh chứng lặp lại được. SmartRoom không tuyên bố vượt trội sản phẩm thương mại; phần đóng góp nằm ở cách tích hợp các khối và cơ chế đánh giá minh bạch.
 
 \section{Mục tiêu dự án}
-Mục tiêu tổng quát là xây dựng mô hình IoT hai board có đường thu thập và điều khiển hai chiều, kết nối CoreIOT, dễ đọc mã nguồn và dễ trình bày khi bảo vệ. Các mục tiêu kiểm chứng được chia theo điều kiện đo:
+Mục tiêu tổng quát là xây dựng mô hình IoT một YoloUNO và PC gateway có đường thu thập và điều khiển hai chiều, kết nối CoreIOT, dễ đọc mã nguồn và dễ trình bày khi bảo vệ. Các mục tiêu kiểm chứng được chia theo điều kiện đo:
 \begin{enumerate}
 \item Cứ 2 giây lấy mẫu DHT20; dữ liệu lỗi không được thay bằng giá trị giả. Cần kiểm tra trên board thật.
 \item Dữ liệu được lưu bền và hiển thị ở PC; sau hơn 15 giây không có mẫu mới phải báo stale, giữ số liệu cuối để truy vết.
@@ -39,11 +39,11 @@ Mục tiêu tổng quát là xây dựng mô hình IoT hai board có đường t
 \endfirsthead
 \hline Mã & Mô tả & Thiết bị thực hiện & Ưu tiên \\ \hline
 \endhead
-F01 & Đo nhiệt độ/độ ẩm mỗi 2 giây; gửi gói có boot ID và sequence qua ESP-NOW. & Node A, node B & Bắt buộc \\ \hline
+F01 & Đo nhiệt độ/độ ẩm mỗi 2 giây; gửi JSONL có boot ID và sequence qua USB. & YoloUNO, PC & Bắt buộc \\ \hline
 F02 & Lưu SQLite, hiển thị giá trị/biểu đồ; phát hiện dữ liệu cũ sau 15 giây. & PC gateway & Bắt buộc \\ \hline
 F03 & Phát hiện vượt ngưỡng với hysteresis và ghi sự kiện raised/cleared. & PC, CoreIOT & Bắt buộc \\ \hline
 F04 & Suy luận bất thường từ hai đại lượng; ghi score và thời gian suy luận. & PC gateway & Nâng cao \\ \hline
-F05 & Bật/tắt quạt từ dashboard PC hoặc web bridge; theo dõi pending/applied/failed bằng ACK node. & PC, hai board & Bắt buộc \\ \hline
+F05 & Bật/tắt quạt từ dashboard PC hoặc web trên node; theo dõi pending/applied/failed bằng ACK node. & PC, YoloUNO & Bắt buộc \\ \hline
 F06 & Đồng bộ child, gửi telemetry, nhận/trả RPC CoreIOT; phát lại dữ liệu lưu khi nối lại. & PC, CoreIOT & Bắt buộc \\ \hline
 F07 & Xem dashboard từ template, tạo/xóa alarm bằng RuleChain và gửi notification khi tạo alarm. & CoreIOT & Bắt buộc \\ \hline
 F08 & Xuất CSV sự kiện và tái hiện kiểm thử theo kịch bản có log/biểu đồ. & PC gateway & Bắt buộc \\ \hline
@@ -52,9 +52,9 @@ F08 & Xuất CSV sự kiện và tái hiện kiểm thử theo kịch bản có 
 F03 và F04 là hai cơ chế tách biệt: luật ngưỡng dễ giải thích, còn AI nhận diện độ khác biệt với dữ liệu huấn luyện. Đầu ra AI không trực tiếp tự bật quạt trong phiên bản này. Điều khiển bằng tay giúp tách việc đánh giá mô hình khỏi việc đánh giá cơ cấu chấp hành.
 
 \section{Phạm vi và giới hạn}
-Mô hình triển khai dự kiến gồm hai YoloUNO, một DHT20, một bộ driver/quạt và một PC. Chưa xét cấp nguồn pin, công suất tiêu thụ, độ bền 24 giờ, mạng nhiều phòng hoặc chứng nhận an toàn. Không dùng RS485, BLE, Tasmota, TinyML, OTA hay ứng dụng di động native.
+Mô hình triển khai dự kiến gồm một YoloUNO, một DHT20, một bộ driver/quạt và một PC. Chưa xét cấp nguồn pin, công suất tiêu thụ, độ bền 24 giờ, mạng nhiều phòng hoặc chứng nhận an toàn. Không dùng RS485, BLE, Tasmota, TinyML, OTA hay ứng dụng di động native.
 
-Tại ngày 26/11/2026, nhóm đã build firmware, chạy gateway mô phỏng, đồng bộ switch web--CoreIOT hai chiều và đánh giá AI trên dữ liệu sinh. Người dùng xác nhận dừng/chạy lại gateway khôi phục đồng bộ; chưa có phép đo thời gian phục hồi. Nhóm hiện chưa có mạch nên chưa nạp firmware hoặc đo cảm biến/radio. Hình wiring là bản đề xuất; ảnh ứng dụng và log cloud dùng nguồn mô phỏng. Các giới hạn này được giữ rõ trong bảng tự đánh giá.
+Tại ngày 26/11/2026, nhóm đã build firmware, chạy gateway mô phỏng, đồng bộ switch web--CoreIOT hai chiều và đánh giá AI trên dữ liệu sinh. Người dùng xác nhận dừng/chạy lại gateway khôi phục đồng bộ; chưa có phép đo thời gian phục hồi. Ngày 09/12, nhóm đã tiếp cận thiết bị tại lab và chọn một YoloUNO nối USB trực tiếp với PC. Firmware standalone đã build; chưa có log nạp/chạy DHT20 và quạt thật trong bộ minh chứng. Hình wiring là bản đề xuất; ảnh ứng dụng và log cloud dùng nguồn mô phỏng. Các giới hạn này được giữ rõ trong bảng tự đánh giá.
 
 \section{Cấu trúc báo cáo}
 Chương 2 ánh xạ tính năng vào kiến trúc, phần cứng và mã chấm điểm. Chương 3 mô tả firmware, gateway, AI và cấu hình cloud. Chương 4 nêu cách đo, kết quả đã chạy và các phép đo cần bổ sung. Chương 5 tổng kết mức hoàn thành và hướng phát triển. Chương 6 hướng dẫn cài, cấu hình, build, nạp và vận hành mã nguồn. Phụ lục ghi nguồn minh chứng, kịch bản demo và phạm vi dùng AI.

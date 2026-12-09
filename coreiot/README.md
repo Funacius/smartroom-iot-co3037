@@ -6,7 +6,7 @@ Người dùng đã chọn sửa switch thủ công trên dashboard đang mở. 
 
 Đã nhận đủ 4 PNG và 3 JSON export thực trong `evidence/coreiot/`; ảnh được chèn vào PDF. Kiểm tra bằng `python scripts/check_coreiot_exports.py`: switch lấy telemetry `fan` và gửi đúng boolean; đơn vị độ ẩm %, Root lọc đúng thiết bị và giữ RPC; nhánh tạo/xóa alarm đúng. Các tệp nguồn được giữ nguyên, có SHA-256 trong `evidence/coreiot_export_check.json`.
 
-Ảnh và JSON mới ngày 26/11 đã lưu riêng trong `evidence/coreiot/`. Export có 9 widget; hai biểu đồ dùng **Aggregation=None**, cửa sổ riêng 1 giờ. `evidence/coreiot_dashboard_ai_check.json` ghi 15/15 kiểm tra cấu hình đạt. Các bản ngày 18/11 giữ nguyên để đối chiếu lịch sử. Người dùng đã thử dừng/chạy lại gateway; hiện chưa có mạch nên chưa kiểm tra hai board.
+Ảnh và JSON mới ngày 26/11 đã lưu riêng trong `evidence/coreiot/`. Export có 9 widget; hai biểu đồ dùng **Aggregation=None**, cửa sổ riêng 1 giờ. `evidence/coreiot_dashboard_ai_check.json` ghi 15/15 kiểm tra cấu hình đạt. Các bản ngày 18/11 giữ nguyên để đối chiếu lịch sử. Người dùng đã thử dừng/chạy lại gateway; ngày 09/12 đã tiếp cận thiết bị tại lab và chọn một YoloUNO nối USB trực tiếp với PC. Firmware standalone đã build; chưa có minh chứng phần cứng mới.
 
 ## Công cụ tùy chọn: cập nhật tại chỗ qua REST
 

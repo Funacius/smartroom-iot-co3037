@@ -24,7 +24,7 @@ if args.firmware:
         pio = str(candidate) if candidate.exists() else None
     if not pio:
         raise SystemExit("PlatformIO not found; install platformio==6.2.0")
-    commands["firmware_build"] = [pio, "run", "-d", "firmware"]
+    commands["firmware_build"] = [pio, "run", "-d", "firmware", "-e", "standalone"]
 results = {}
 for name, command in commands.items():
     run = subprocess.run(command, env=env, capture_output=True, encoding="utf-8", errors="replace")

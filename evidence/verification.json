@@ -6,12 +6,9 @@
       "-m",
       "pytest",
       "-q",
-      "--junitxml=evidence/pytest.xml",
-      "-p",
-      "no:cacheprovider"
+      "--junitxml=evidence/pytest.xml"
     ],
-    "scope": "software tests, including real frozen AI model; simulated transports, no physical board or live cloud",
-    "checked_at": "2026-11-26T20:22:13.340476+07:00"
+    "scope": "software/build; no physical board or live cloud"
   },
   "firmware_build": {
     "exit_code": 0,
@@ -19,7 +16,9 @@
       "C:\\Users\\USER\\.platformio\\penv\\Scripts\\platformio.exe",
       "run",
       "-d",
-      "firmware"
+      "firmware",
+      "-e",
+      "standalone"
     ],
     "scope": "software/build; no physical board or live cloud"
   }
