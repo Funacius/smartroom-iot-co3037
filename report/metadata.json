@@ -1,7 +1,7 @@
 {
   "course_code": "CO3037",
   "class_code": "CC01",
-  "instructor": "TS. Nguyễn Hòa Hưng",
+  "instructor": "Dr. Nguyễn Hòa Hưng",
   "members": [
     {
       "name": "Bùi Quốc Thái",
@@ -23,5 +23,7 @@
   "coreiot_portal": "https://app.coreiot.io/home",
   "report_date": "11/12/2026",
   "video_file": "docs/Demo_video_2353086_2353007.mp4",
-  "video_duration_seconds": 315.12
+  "video_duration_seconds": 315.12,
+  "report_language": "English",
+  "report_style": "Black text on white background"
 }

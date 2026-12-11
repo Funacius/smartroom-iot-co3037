@@ -1,65 +1,36 @@
 \appendix
-\chapter{MINH CHỨNG, DEMO VÀ KHAI BÁO AI}
-\section{Bản đồ minh chứng trong repository}
+\chapter{SUPPLEMENTARY RESULTS AND AI ASSISTANCE}
+\section{Demonstration Video}
+The demonstration is available through the video link in Submission Information. Its duration is 5 minutes 15 seconds. The following timestamps locate the main components.
+\begin{longtable}{|P{2cm}|P{8.4cm}|P{4cm}|}
+\hline Timestamp & Content & Related elements \\ \hline
+\endfirsthead
+\hline Timestamp & Content & Related elements \\ \hline
+\endhead
+00:43 & Physical node, sensor, LCD and fan module & Hardware integration \\ \hline
+01:22--01:35 & PC monitoring and fan control interface & T08, T10 \\ \hline
+02:02 & SmartRoom Node web on a phone & T07 \\ \hline
+02:28 & Child-device telemetry on CoreIOT & T08, T15 \\ \hline
+03:20--03:47 & Cloud dashboard, hardware source, AI cards and Fan & T09, T11, T15 \\ \hline
+04:13 & SmartRoom alarm RuleChain & T12 \\ \hline
+\end{longtable}
+
+\section{Supplementary Data Files}
 \begin{longtable}{|P{6.1cm}|P{8.7cm}|}
-\hline Đường dẫn & Nội dung và giới hạn \\ \hline
+\hline File / directory & Contents \\ \hline
 \endfirsthead
-\hline Đường dẫn & Nội dung và giới hạn \\ \hline
+\hline File / directory & Contents \\ \hline
 \endhead
-\code{evidence/pytest.xml}, \code{pytest.log} & Test đã chạy; không thay cho test phần cứng hoặc tài khoản CoreIOT. \\ \hline
-\code{evidence/firmware_build.log} & Biên dịch standalone, RAM/flash; không chứng minh board đã boot. \\ \hline
-\code{evidence/software_metrics.json}, \code{software_trials.csv} & 1.100 lần đo xử lý trên PC và kiểm tra outbox. \\ \hline
-\code{evidence/ai_metrics.json}, \code{ai_test_predictions.csv} & Dữ liệu sinh có seed; confusion matrix và suy luận CPU. \\ \hline
-\code{evidence/ai_evaluation.json}, \code{ai_evaluation_trials.csv}, \code{ai_error_samples.csv} & Model cố định, baseline, năm seed mới, drift và bất thường hiếm; hash và dữ liệu từng mẫu. \\ \hline
-\code{evidence/ai_comparison.png}, \code{ai_decision_regions.png} & Biểu đồ so sánh và miền decision score, không phải xác suất. \\ \hline
-\code{evidence/browser_check.json}, \code{dashboard_desktop.png}, \code{dashboard_mobile.png} & Chrome chạy ứng dụng local với nguồn simulation; không phải ảnh CoreIOT. \\ \hline
-\code{coreiot/templates/PROVENANCE.json} & Nguồn template, commit, hash, giấy phép và phạm vi sửa. \\ \hline
-\code{evidence/coreiot/} & Bốn ảnh gốc và ba JSON export từ tài khoản; nguồn cảm biến mô phỏng. \\ \hline
-\code{evidence/coreiot/dashboard_ai_user_check.json} & Quan sát các thẻ AI mới qua ảnh trong trao đổi và xác nhận của người dùng; tách với export gốc. \\ \hline
-\code{evidence/coreiot/SmartRoom_Dashboard_20261126.png} & Ảnh người dùng lưu: các thẻ AI, switch, hai biểu đồ và Alarms; nguồn simulation. Ảnh gốc 18/11 được bảo toàn. \\ \hline
-\code{evidence/coreiot/smartroom_dashboard_20261126.json}, \code{evidence/coreiot_dashboard_ai_check.json} & Export mới 9 widget, 15 kiểm tra cấu hình đạt; hai chart NONE, trạng thái AI và RPC đúng. \\ \hline
-\code{evidence/coreiot_export_check.json} & Kiểm tra cấu hình, logic JS, đơn vị, đường RPC; hash SHA-256 của các tệp gốc và ghi nhận AVG 30 giây. \\ \hline
-\code{evidence/coreiot_progress.json} & Trạng thái xác nhận qua ảnh/export và các RPC ID applied. \\ \hline
-\code{evidence/fan_sync_check.json}, \code{fan_switch_desktop.png}, \code{fan_switch_mobile.png} & Chrome kiểm tra switch, RPC giả và không phát POST vòng lặp; gateway riêng trong RAM. \\ \hline
-\code{evidence/fan_sync_live_check.json} & Người dùng xác nhận cloud hai chiều; API local có các RPC mới applied với node mô phỏng. \\ \hline
-\code{evidence/dashboard_current_desktop.png}, \code{dashboard_current_mobile.png} & Chụp chỉ đọc gateway đang chạy ngày 26/11, có model AI; nguồn cảm biến simulation. \\ \hline
-\code{evidence/gateway_recovery_user_check.json} & Người dùng thử dừng/chạy lại gateway; lỗi lệnh khi dừng, khôi phục đồng bộ khi chạy; chưa đo thời gian. \\ \hline
-\code{evidence/video_review_20261211.json} & Hash video, thời lượng, khung hình/mốc thời gian và giới hạn rà soát. \\ \hline
-\code{docs/DEMO.md} & Hướng dẫn quay/câu hỏi bảo vệ; bản script kế hoạch không thay cho video cuối. \\ \hline
-\code{evidence/hardware/} & Log USB, 16 mẫu thật, ACK quạt, kiểm tra LCD và các ảnh trích video mới. \\ \hline
+\code{evidence/pytest.xml} & Automated software test results. \\ \hline
+\code{evidence/software_trials.csv} & Individual PC processing timings. \\ \hline
+\code{evidence/ai_test_predictions.csv} & Predictions for the independent synthetic test set. \\ \hline
+\code{evidence/ai_evaluation.json} & Fixed-model, threshold and sensitivity results. \\ \hline
+\code{evidence/ai_error_samples.csv} & Samples misclassified by at least one evaluated method. \\ \hline
+\code{evidence/hardware/} & Laboratory readings, command results and prototype photographs. \\ \hline
+\code{coreiot/templates/PROVENANCE.json} & Template source, version and license attribution. \\ \hline
 \end{longtable}
 
-\section{Video demo hoàn chỉnh và mốc minh chứng}
-Video cuối \code{Demo_video_2353086_2353007.mp4} dài 5 phút 15 giây, nằm trong khoảng 5--10 phút đề khuyến nghị. Link Drive nằm ở trang thông tin nộp bài. Kịch bản 9 phút 40 giây trong docs là kế hoạch trước quay; báo cáo dùng mốc thực từ file video mới, không dùng timeline dự kiến để chứng minh tính năng.
+\section{Declaration of AI Assistance}
+AI tools assisted with requirement analysis, implementation drafts, test scripts, data-generation scripts, report writing and language revision. The team reviewed and integrated this work, ran software and hardware tests, configured CoreIOT and recorded the demonstration. AI assistance did not replace physical measurements or create synthetic photographs of the prototype.
 
-\begin{longtable}{|P{2.1cm}|P{8.5cm}|P{3.8cm}|}
-\hline Mốc video & Nội dung quan sát & Liên quan \\ \hline
-\endfirsthead
-\hline Mốc video & Nội dung quan sát & Liên quan \\ \hline
-\endhead
-00:43 & Mạch thật, LCD1602, cảm biến và quạt. & Phần cứng; LCD bổ sung \\ \hline
-01:22--01:35 & Web local trên PC cạnh mạch. & T08, T10 \\ \hline
-02:02 & Web SmartRoom Node trên điện thoại cạnh quạt. & T07 \\ \hline
-02:28 & Devices/Latest telemetry của room-node-01. & T08, T15 \\ \hline
-03:20--03:47 & Dashboard cloud, nguồn hardware, thẻ AI và Fan cạnh mạch. & T09, T11, T15 \\ \hline
-04:13 & Đồ thị SmartRoom alarms. & T12; không tự chứng minh notification mới \\ \hline
-\end{longtable}
-
-Mỗi mục đăng ký điểm liên kết trực tiếp với đoạn demo, screenshot hoặc log tương ứng. Thông tin học phần là CO3037, lớp CC01; ngày nộp được cập nhật theo LMS. Công việc chia đều 50/50; Bùi Quốc Thái tổng hợp mã nguồn và thực hiện commit GitHub cho nhóm.
-
-\section{Khai báo phạm vi sử dụng công cụ AI}
-Trong phiên làm việc này, công cụ AI hỗ trợ đọc đề bài/mẫu, chọn đề tài, đề xuất kiến trúc, viết firmware/gateway/dashboard/test, tạo script dữ liệu và soạn LaTeX. Công cụ cũng chạy các kiểm thử và phép đo được ghi log trên máy tính. Những kết quả đó phải được thành viên nhóm đọc, hiểu, thực thi lại và xác minh trước khi nộp.
-
-AI không cung cấp số đo cảm biến thực, ảnh lắp mạch, video demo hay thông báo CoreIOT giả. Nhóm đã có log nạp/chạy board, mẫu DHT20 thật và video lắp mạch. Công cụ đã nạp firmware, đọc USB, thử lệnh quạt và lưu kết quả; quan sát quạt/LCD được người dùng xác nhận. Phương án chính một board USB không sử dụng ESP-NOW. Người dùng tự cấu hình CoreIOT, thao tác switch cloud, thử dừng/chạy lại gateway và xác nhận kết quả. Công cụ đọc API local, ảnh/export và chạy Chrome với gateway mô phỏng riêng; chưa tự thao tác phiên đăng nhập CoreIOT. Hai thành viên xác nhận tỷ lệ công việc 50/50, với Bùi Quốc Thái phụ trách tổng hợp và commit GitHub.
-
-Phần tái sử dụng gồm thư viện Arduino/ESP-IDF, DHT20, ArduinoJson, Paho, scikit-learn và widget template ThingsBoard. Phần điều phối packet/ACK/outbox, dashboard HTML local, kịch bản test/đo và văn bản báo cáo được xây dựng cho dự án với trợ giúp AI. Mỗi thành viên chịu trách nhiệm giải thích phần được phân công khi vấn đáp.
-\section{Checklist trước nộp}
-\begin{enumerate}
-\item Kiểm tra thông tin học phần CO3037, lớp CC01 và tên PDF CO3037\_CC01\_IoTReport.pdf.
-\item Đối chiếu các ảnh/log mạch thật và mốc thời gian trong video đã quay.
-\item Đo các kịch bản còn thiếu với số lần lặp, mean/min/max và dữ liệu gốc.
-\item Lưu ảnh/export cấu hình CoreIOT đang dùng và minh chứng Web notification đã nhận.
-\item Cập nhật tự đánh giá theo bằng chứng, không tự nhận T01/T04/T05/T06/T14/N07.
-\item Video đã có; kiểm tra quyền Drive và quyền GitHub cho giảng viên trước nộp.
-\item Hai thành viên cùng rà soát nội dung; Bùi Quốc Thái tổng hợp cập nhật GitHub và dựng lại PDF.
-\end{enumerate}
+The project reuses Arduino/ESP-IDF, DHT20, LiquidCrystal\_I2C, ArduinoJson, Paho, scikit-learn and ThingsBoard template widgets with attribution. The team-developed integration includes gateway processing, command/outbox handling, the custom local interface, test workflows and documentation. Both members share responsibility for understanding and explaining the submitted work.

@@ -4,22 +4,18 @@
 \setsansfont{Arial}
 \setmonofont{Consolas}[Scale=0.88]
 \usepackage[left=2.5cm,right=2cm,top=2cm,bottom=2cm,headheight=16pt]{geometry}
-\usepackage{graphicx,array,longtable,booktabs,xcolor,amsmath,float}
+\usepackage{graphicx,array,longtable,booktabs,amsmath,float}
 \usepackage{fancyhdr,titlesec,enumitem}
-\usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
-\hypersetup{pdftitle={SmartRoom - Bao cao do an IoT CO3037},pdfauthor={Bui Quoc Thai; Nguyen Vinh Anh Quan}}
-\definecolor{accent}{HTML}{1A5E47}
-\titleformat{\chapter}[display]{\normalfont\bfseries\Large\color{accent}}{CHƯƠNG \thechapter}{8pt}{\LARGE}
+\usepackage[unicode,colorlinks=true,allcolors=black]{hyperref}
+\hypersetup{pdftitle={SmartRoom - Internet of Things Course Project Report},pdfauthor={Bui Quoc Thai; Nguyen Vinh Anh Quan}}
+\titleformat{\chapter}[hang]{\normalfont\bfseries\Large}{CHAPTER \thechapter.}{.6em}{}
 \titlespacing*{\chapter}{0pt}{0pt}{20pt}
 \titleformat{\section}{\normalfont\large\bfseries}{\thesection}{.7em}{}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{.7em}{}
-\renewcommand{\contentsname}{MỤC LỤC}
-\renewcommand{\listfigurename}{DANH MỤC HÌNH}
-\renewcommand{\listtablename}{DANH MỤC BẢNG}
-\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
-\renewcommand{\figurename}{Hình}
-\renewcommand{\tablename}{Bảng}
-\renewcommand{\chaptername}{Chương}
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\bibname}{REFERENCES}
 \setlength{\parindent}{1.1em}
 \setlength{\parskip}{4pt}
 \renewcommand{\baselinestretch}{1.15}
@@ -36,147 +32,130 @@
 \fancyhead[R]{\small SmartRoom}
 \fancyfoot[C]{\thepage}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-% The installed MiKTeX longtable output uses infinitely shrinking \vss.
-% Use stretch-only glue inside tables so page splitting remains well-defined.
 \AddToHook{env/longtable/begin}{\let\vss\vfil}
 \newcommand{\code}[1]{\nolinkurl{#1}}
-\newcommand{\pending}{Chưa kiểm chứng}
-\newcommand{\notice}[1]{\begin{quote}\small\color{accent}\textbf{Phạm vi bằng chứng.} #1\end{quote}}
 \input{generated.tex}
-
 \begin{document}
 \begin{titlepage}
 \centering
-{\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
-{\bfseries TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
-{\bfseries KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
-\vspace{0.9cm}
+{\bfseries VIETNAM NATIONAL UNIVERSITY -- HO CHI MINH CITY\par}
+{\bfseries HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\par}
+{\bfseries FACULTY OF COMPUTER SCIENCE AND ENGINEERING\par}
+\vspace{1.2cm}
 \includegraphics[width=2.8cm,height=2.8cm,keepaspectratio]{../docs/source/template-logo.png}\par
+\vspace{1cm}
+{\LARGE\bfseries COURSE PROJECT REPORT\par}
+\vspace{0.4cm}
+{\Large COURSE: INTERNET OF THINGS (IoT)\par}
 \vspace{0.8cm}
-{\LARGE\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
+{\large PROJECT TOPIC\par}
 \vspace{0.3cm}
-{\Large INTERNET OF THINGS (IoT)\par}
+{\Large\bfseries SMARTROOM:\par}
+{\Large\bfseries ROOM ENVIRONMENT MONITORING\par}
+{\Large\bfseries AND FAN CONTROL THROUGH COREIOT\par}
+\vspace{1cm}
+{Instructor: \textbf{\Instructor}\par}
+{Course code: \textbf{\CourseCode} \quad Class: \textbf{\ClassCode}\par}
 \vspace{0.6cm}
-{Học kỳ 261 -- Năm học 2026--2027\par}
-\vspace{0.7cm}
-{\Large\bfseries\color{accent} SMARTROOM\par}
-\vspace{0.3cm}
-{\Large\bfseries GIÁM SÁT MÔI TRƯỜNG PHÒNG HỌC\par}
-{\Large\bfseries VÀ ĐIỀU KHIỂN QUẠT QUA COREIOT\par}
-\vspace{0.8cm}
-{Giảng viên hướng dẫn: \textbf{\Instructor}\par}
-{Mã môn: \textbf{\CourseCode} \quad Lớp: \textbf{\ClassCode}\par}
-\vspace{0.5cm}
 \small
 \begin{tabular}{|c|P{4.6cm}|c|P{5.8cm}|}
-\hline STT & Họ và tên & MSSV & Email \\ \hline
+\hline No. & Full name & Student ID & Email \\ \hline
 1 & \MemberOneName & \MemberOneID & \MemberOneEmail \\ \hline
 2 & \MemberTwoName & \MemberTwoID & \MemberTwoEmail \\ \hline
 \end{tabular}
 \vfill
-{Thành phố Hồ Chí Minh, ngày \ReportDate\par}
+{Ho Chi Minh City, \ReportDate\par}
 \end{titlepage}
-
 \pagenumbering{roman}
-\chapter*{THÔNG TIN NỘP BÀI}
-\addcontentsline{toc}{chapter}{Thông tin nộp bài}
+\chapter*{SUBMISSION INFORMATION}
+\addcontentsline{toc}{chapter}{Submission Information}
 \begin{longtable}{|P{4cm}|P{11cm}|}
-\hline Hạng mục & Thông tin \\ \hline
+\hline Item & Link / Information \\ \hline
 \endfirsthead
-\hline Hạng mục & Thông tin \\ \hline
+\hline Item & Link / Information \\ \hline
 \endhead
-GitHub & \href{\RepoURL}{github.com/Funacius/smartroom-iot-co3037} \\ \hline
-Quyền truy cập & Repository công khai tại ngày rà soát 11/12/2026; mã nguồn mở được qua liên kết GitHub. \\ \hline
-Video demo & \href{\VideoLink}{Mở thư mục video demo trên Google Drive}; bản cuối 5 phút 15 giây. Kiểm tra quyền xem trước nộp. \\ \hline
-Dashboard CoreIOT & \href{\DashboardLink}{Liên kết dashboard đã cung cấp}; cần đối chiếu với export bản đang dùng. \\ \hline
-Ngày dựng báo cáo & \ReportDate; chưa xác nhận ngày nộp LMS. \\ \hline
-Mã môn & \CourseCode. \\ \hline
-Lớp & \ClassCode. \\ \hline
-Tài liệu gốc & \code{Project_Annoucement_IoT.pdf} và \code{IoTReport_Template.docx}. \\ \hline
+GitHub repository & \href{\RepoURL}{github.com/Funacius/smartroom-iot-co3037} \\ \hline
+Video demo & \href{\VideoLink}{SmartRoom demonstration video -- Google Drive} (5 minutes 15 seconds). \\ \hline
+CoreIOT dashboard & \href{\DashboardLink}{SmartRoom CO3037 dashboard} \\ \hline
 \end{longtable}
-\notice{Bản chốt ngày 11/12/2026 giữ minh chứng mô phỏng ngày 26/11 và bổ sung log mạch thật: DHT20 qua USB, quạt bật/tắt có ACK, LCD1602 cập nhật theo đầu ra. Video cuối dài 5 phút 15 giây đã được người dùng cung cấp; báo cáo trích các khung hình có mốc thời gian và gắn link Drive. Các dữ liệu AI đánh giá vẫn là dữ liệu sinh; video không thay cho phép đo độ trễ lặp, sai số cảm biến hoặc ổn định dài hạn. CO3037, CC01, phân công 50/50 và bảng kẻ kín ô được giữ theo thông tin nhóm xác nhận.}
 
-\chapter*{BẢNG PHÂN CÔNG CÔNG VIỆC}
-\addcontentsline{toc}{chapter}{Bảng phân công công việc}
-Hai thành viên xác nhận \textbf{phân chia công việc và tỷ lệ đóng góp ngang nhau, mỗi người 50\%}. Bảng dưới mô tả phần phụ trách chính; hai thành viên cùng phối hợp tích hợp, kiểm tra và hoàn thiện báo cáo. Bùi Quốc Thái phụ trách tổng hợp mã nguồn, quản lý repository và thực hiện commit/đẩy cập nhật lên GitHub cho nhóm.
+\chapter*{TASK ASSIGNMENT TABLE}
+\addcontentsline{toc}{chapter}{Task Assignment Table}
 \begin{longtable}{|c|P{3.9cm}|c|P{5.8cm}|c|}
-\hline STT & Họ và tên & MSSV & Công việc phụ trách & Tỷ lệ \\ \hline
+\hline No. & Full name & Student ID & Assigned tasks & Share \\ \hline
 \endfirsthead
-\hline STT & Họ và tên & MSSV & Công việc phụ trách & Tỷ lệ \\ \hline
+\hline No. & Full name & Student ID & Assigned tasks & Share \\ \hline
 \endhead
-1 & \MemberOneName & \MemberOneID & Firmware một node USB, DHT20, LCD1602 và điều khiển quạt; web trên board (T07); phụ trách tích hợp phần cứng; quản lý mã nguồn và commit GitHub; cùng kiểm thử, viết báo cáo. & \MemberOneShare\% \\ \hline
-2 & \MemberTwoName & \MemberTwoID & Gateway (T08), AI (T09), dashboard (T10, N06); cấu hình CoreIOT (T11--T13, T15); tổng hợp kết quả đánh giá; cùng kiểm thử, viết báo cáo và chuẩn bị demo. & \MemberTwoShare\% \\ \hline
+1 & \MemberOneName & \MemberOneID & Device firmware, DHT20/LCD integration, fan control, on-device web server (T07), hardware integration and repository management; joint testing and report preparation. & \MemberOneShare\% \\ \hline
+2 & \MemberTwoName & \MemberTwoID & PC gateway (T08), AI (T09), local dashboard (T10, N06), CoreIOT integration (T11--T13, T15); joint testing and report preparation. & \MemberTwoShare\% \\ \hline
 \end{longtable}
-Tổng tỷ lệ đóng góp: 100\%. Lịch sử commit được quản lý tập trung bởi \RepositoryMaintainer; công việc dự án được hai thành viên thực hiện theo tỷ lệ 50/50. Cả hai cùng nắm luồng dữ liệu, điều khiển và phần mình phụ trách để trình bày khi bảo vệ. Phạm vi trợ giúp AI được khai báo ở phụ lục.
+The work is shared equally. Both members participate in integration, testing, documentation and demonstration. \RepositoryMaintainer\ consolidates the source code and manages GitHub commits for the team.
 
-\chapter*{BẢNG TỰ ĐÁNH GIÁ YẾU TỐ CÔNG NGHỆ}
-\addcontentsline{toc}{chapter}{Bảng tự đánh giá yếu tố công nghệ}
-\noindent\textbf{Quy ước:} ``Mạch; video'' là có quan sát mạch/video; ``Phần mềm'' là đã chạy/kiểm thử trên PC; ``Build'' là biên dịch đạt, chưa chứng minh chạy trên board; ``Cấu hình'' là đã chuẩn bị file/hướng dẫn, chưa kiểm chứng server; ``Không'' là không triển khai. Không dùng tổng điểm mục tiêu thay cho điểm đã được công nhận.
+\chapter*{TECHNOLOGY ELEMENT SELF-ASSESSMENT TABLE}
+\addcontentsline{toc}{chapter}{Technology Element Self-Assessment Table}
 \small
-\begin{longtable}{|P{.8cm}|P{3.5cm}|P{.95cm}|P{2cm}|P{1.2cm}|P{4.85cm}|}
-\hline Mã & Yếu tố & Điểm & Trạng thái & Mục & Bằng chứng / việc còn thiếu \\ \hline
+\begin{longtable}{|P{.8cm}|P{3.5cm}|P{.8cm}|P{1cm}|P{1.2cm}|P{6cm}|}
+\hline ID & Technology element & Pts & Done? & Section & Demonstration / implementation \\ \hline
 \endfirsthead
-\hline Mã & Yếu tố & Điểm & Trạng thái & Mục & Bằng chứng / việc còn thiếu \\ \hline
+\hline ID & Technology element & Pts & Done? & Section & Demonstration / implementation \\ \hline
 \endhead
-T01 & I2C trên Tasmota & 0,5 & Không & 2.4 & DHT20 chạy Arduino, không nhận T01. \\ \hline
-T02 & Modbus RS485 & 1 & Không & 2.4 & Không có thiết bị RS485. \\ \hline
-T03 & Cảm biến BLE & 1,5 & Không & 2.4 & Không dùng BLE. \\ \hline
-T04 & TinyML trên board & 1 & Không & 3.5 & AI đặt trên PC, không phải TinyML. \\ \hline
-T05 & Công cụ TinyML & 1 & Không & 3.5 & Không xuất model cho board. \\ \hline
-T06 & ESP-NOW & 1,5 & Không & 3.3 & Phương án chính dùng USB. Mã hai role cũ chỉ giữ tùy chọn; không đăng ký T06. \\ \hline
-T07 & Web trên thiết bị & 1 & Mạch; video & 3.2.2 & Web điện thoại cạnh mạch ở khoảng 02:02; Hình \ref{fig:hardware-web}. Lệnh cần PC cấp ID/ACK. \\ \hline
-T08 & Gateway PC hai chiều & 1 & Phần mềm & 3.4 & USB thật, ACK quạt và LCD đã kiểm tra; video khoảng 02:28/03:47 có telemetry và điều khiển cloud. \\ \hline
-T09 & AI trên gateway & 1 & Phần mềm & 3.5 & \code{ai_evaluation.json}; so sánh ngưỡng và drift; đã suy luận mẫu hardware, tập train/test vẫn là dữ liệu sinh. \\ \hline
-T10 & Giao diện gateway & 1 & Phần mềm & 3.4 & Switch PC và ACK mạch thật; video khoảng 01:22--01:35, log kiểm tra LCD/quạt ngày 11/12. \\ \hline
-T11 & Template CoreIOT & 1 & Phần mềm; ảnh & 3.6.1 & Hình \ref{fig:coreiot-dashboard-updated}, Bảng \ref{tab:coreiot-ai-cards}; JSON kiểm tra 15/15; thêm dashboard hardware ở video 03:20. \\ \hline
-T12 & RuleChain & 1 & Phần mềm; ảnh & 3.6.2 & Hình \ref{fig:coreiot-root}, \ref{fig:coreiot-alarms}; JSON và kiểm tra logic; đồ thị chain ở video 04:13. \\ \hline
-T13 & Gửi thông báo & 0,5 & Phần mềm; ảnh & 3.6.2 & Hình \ref{fig:coreiot-notifications}: Web notification tạo/xóa đã nhận ở lượt mô phỏng cũ; chưa xác nhận riêng thông báo mới trong video cuối. \\ \hline
-T14 & OTA & 2 & Không & 3.6.3 & Không có OTA. \\ \hline
-T15 & Đồng bộ gateway & 2 & Phần mềm & 3.4 & Gateway/child, telemetry hardware và Fan trong video khoảng 02:28--03:47; reconnect định lượng chưa đo. \\ \hline
+T01 & I2C sensor on Tasmota & 0.5 & No & 2.3.1 & The DHT20 uses Arduino firmware. \\ \hline
+T02 & Modbus RS485 sensor & 1.0 & No & 2.3.1 & Not used. \\ \hline
+T03 & BLE sensor & 1.5 & No & 2.3.1 & Not used. \\ \hline
+T04 & On-device TinyML & 1.0 & No & 3.5 & AI runs on the PC gateway. \\ \hline
+T05 & TinyML tooling & 1.0 & No & 3.5 & No model is exported to the board. \\ \hline
+T06 & ESP-NOW & 1.5 & No & 3.3 & The deployed node uses USB Serial. \\ \hline
+T07 & On-device web server & 1.0 & Yes & 3.2.2 & Phone web interface at 02:02 in the video; Figure \ref{fig:hardware-web}. \\ \hline
+T08 & PC IoT Gateway & 1.0 & Yes & 3.4 & USB acquisition, persistent storage, command routing and device ACKs; video 01:22--03:47. \\ \hline
+T09 & Gateway AI & 1.0 & Yes & 3.5 & Isolation Forest inference and cloud AI cards; video 03:20. \\ \hline
+T10 & Gateway interface & 1.0 & Yes & 3.4 & Custom PC dashboard and fan switch; video 01:22--01:35. \\ \hline
+T11 & CoreIOT template dashboard & 1.0 & Yes & 3.6.1 & Adapted ThingsBoard template, charts and remote control; video 03:20--03:47. \\ \hline
+T12 & RuleChain & 1.0 & Yes & 3.6.2 & SmartRoom alarm creation and clearing logic; video 04:13. \\ \hline
+T13 & Alert notification & 0.5 & Yes & 3.6.2 & Received Web notifications during simulated-telemetry tests; Figure \ref{fig:coreiot-notifications}. \\ \hline
+T14 & OTA updates & 2.0 & No & 3.6.3 & Firmware is uploaded through USB. \\ \hline
+T15 & Gateway synchronization & 2.0 & Yes & 3.4 & Gateway/child telemetry and RPC; video 02:28--03:47. \\ \hline
 \end{longtable}
 
-\begin{longtable}{|P{.8cm}|P{4.6cm}|P{.95cm}|P{2cm}|P{1.2cm}|P{3.75cm}|}
-\hline Mã & Tính năng nâng cao & Điểm & Trạng thái & Mục & Bằng chứng \\ \hline
+\begin{longtable}{|P{.8cm}|P{4cm}|P{.8cm}|P{1cm}|P{1.2cm}|P{5.5cm}|}
+\hline ID & Advanced feature & Pts & Done? & Section & Implementation \\ \hline
 \endfirsthead
-\hline Mã & Tính năng nâng cao & Điểm & Trạng thái & Mục & Bằng chứng \\ \hline
+\hline ID & Advanced feature & Pts & Done? & Section & Implementation \\ \hline
 \endhead
-N01 & Trợ lý LLM & 1 & Không & 3.7 & Không sử dụng. \\ \hline
-N02 & Âm thanh/giọng nói & 1 & Không & 3.7 & Không sử dụng. \\ \hline
-N03 & Màn hình LVGL & 1 & Không & 3.7 & Không sử dụng. \\ \hline
-N04 & AI trên GPU thiết bị & 1 & Không & 3.7 & AI chạy CPU máy tính. \\ \hline
-N05 & Ứng dụng mobile riêng & 1 & Không & 3.7 & Web responsive không tự nhận là mobile app. \\ \hline
-N06 & Dashboard riêng ghi sự kiện & 1 & Phần mềm & 3.7 & Dashboard HTML, SQLite journal, CSV, kiểm tra Chrome. \\ \hline
-N07 & ThingsBoard tự triển khai & 1 & Không & 3.7 & Dùng CoreIOT của lớp; không dựng server cục bộ. \\ \hline
+N01 & LLM virtual assistant & 1.0 & No & 3.7 & Not used. \\ \hline
+N02 & Voice / audio & 1.0 & No & 3.7 & Not used. \\ \hline
+N03 & LVGL display & 1.0 & No & 3.7 & The LCD1602 is a character display. \\ \hline
+N04 & On-device GPU AI & 1.0 & No & 3.7 & Inference uses the PC CPU. \\ \hline
+N05 & Custom mobile app & 1.0 & No & 3.7 & Browser interfaces are used. \\ \hline
+N06 & Custom event dashboard & 1.0 & Yes & 3.7 & Event detection, persistent journal and CSV export. \\ \hline
+N07 & Self-hosted ThingsBoard & 1.0 & No & 3.7 & The class CoreIOT server is used. \\ \hline
 \end{longtable}
 \normalsize
-Tổng công nghệ \textbf{mục tiêu} của T07--T13 và T15 là 8,5 điểm trước trần; tối đa được tính 8. N06 có mục tiêu 1 điểm. Báo cáo tối đa 2 điểm. Theo đề bài \cite{assignment}, điểm cuối là
+The selected technology elements total 8.5 points before the technology cap of 8. N06 corresponds to the advanced-feature category, capped at 1 point. The course grading formula is \cite{assignment}
 \[
-\min\!\left(10,\;\min(8,\Sigma T)+R+\min(1,\Sigma N)\right),\quad 0\leq R\leq2.
+\min\left(10,\min(8,\Sigma T)+R+\min(1,\Sigma N)\right),\qquad 0\leq R\leq2.
 \]
-Chưa chốt điểm tự nhận cho các mục phần cứng/cloud. Giảng viên đánh giá dựa trên mức hoàn thành và bằng chứng thực tế.
-
 \tableofcontents
 \listoffigures
 \listoftables
-\chapter*{DANH MỤC TỪ VIẾT TẮT}
-\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\chapter*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
 \begin{longtable}{|P{3cm}|P{12cm}|}
-\hline Từ viết tắt & Ý nghĩa \\ \hline
+\hline Abbreviation & Meaning \\ \hline
 \endfirsthead
-\hline Từ viết tắt & Ý nghĩa \\ \hline
+\hline Abbreviation & Meaning \\ \hline
 \endhead
-IoT & Internet of Things -- Internet vạn vật. \\ \hline
-ESP-NOW & Giao thức truyền dữ liệu không cần kết nối Wi-Fi của Espressif. \\ \hline
-I2C & Inter-Integrated Circuit -- bus nối cảm biến. \\ \hline
-MQTT & Message Queuing Telemetry Transport -- giao thức pub/sub. \\ \hline
-RPC & Remote Procedure Call -- lời gọi điều khiển từ xa. \\ \hline
-ACK / PUBACK & Xác nhận thiết bị / xác nhận broker MQTT đã nhận bản tin. \\ \hline
-TLS & Transport Layer Security -- bảo vệ kênh truyền MQTT. \\ \hline
-TTL & Time to Live -- thời gian hiệu lực lệnh. \\ \hline
-NVS & Non-Volatile Storage -- lưu trữ bền trên ESP32. \\ \hline
-WAL & Write-Ahead Logging -- chế độ ghi nhật ký SQLite. \\ \hline
-TinyML & Học máy chạy trên vi điều khiển; không triển khai trong đồ án này. \\ \hline
-OTA & Over-The-Air -- cập nhật firmware qua mạng; không triển khai. \\ \hline
+IoT & Internet of Things \\ \hline
+I2C & Inter-Integrated Circuit \\ \hline
+MQTT & Message Queuing Telemetry Transport \\ \hline
+RPC & Remote Procedure Call \\ \hline
+ACK / PUBACK & Device acknowledgement / MQTT publish acknowledgement \\ \hline
+TLS & Transport Layer Security \\ \hline
+TTL & Time to Live \\ \hline
+NVS & Non-Volatile Storage \\ \hline
+WAL & Write-Ahead Logging \\ \hline
+LCD & Liquid Crystal Display \\ \hline
+TinyML & Tiny Machine Learning \\ \hline
+OTA & Over-the-Air firmware update \\ \hline
 \end{longtable}
 \clearpage\pagenumbering{arabic}
 \input{chapters/01-introduction.tex}

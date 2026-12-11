@@ -1,100 +1,100 @@
-\chapter{HƯỚNG DẪN SỬ DỤNG MÃ NGUỒN}
-\section{Repository và cấu trúc thư mục}
-Repository: \href{\RepoURL}{github.com/Funacius/smartroom-iot-co3037}. Repository hiện công khai theo lần rà soát 11/12/2026. Token và cấu hình local vẫn được loại khỏi Git; không cần tài khoản để đọc mã nguồn công khai.
+\chapter{SOURCE CODE USER GUIDE}
+\section{Repository Link and Directory Structure}
+Source code: \href{\RepoURL}{github.com/Funacius/smartroom-iot-co3037}.
 \begin{verbatim}
 smartroom-iot-co3037/
   firmware/      platformio.ini, boards/, include/, src/
   gateway/       core.py, transports.py, server.py, dashboard.html
-  ai/            train.py, model.joblib
-  coreiot/       templates/, rulechain/, JSON, README.md
-  tests/         test_gateway.py, test_transports.py
-  scripts/       evaluate, verify, build_report, record_hardware
-  report/        main.tex, chapters/, metadata.json, PDF
-  docs/          DEMO.md, source/
-  evidence/      logs, metrics, CSV, charts, screenshots
+  ai/            train.py, evaluate.py, model.joblib
+  coreiot/       dashboard, RuleChain, templates and instructions
+  tests/         gateway, transport and AI tests
+  scripts/       verification, measurement and report tools
+  report/        chapters, metadata, LaTeX source and PDF
+  docs/          user and demonstration guides
+  evidence/      test results, metrics, logs and screenshots
   README.md
 \end{verbatim}
-Các đường dẫn được tính từ gốc repository. Đóng Serial Monitor/Monitor All trước khi chạy gateway hoặc nạp; chỉ một chương trình giữ cổng Serial. Thư mục \code{runtime/}, môi trường ảo, \code{.pio/}, token và cấu hình local được bỏ qua bởi Git. Bùi Quốc Thái phụ trách tổng hợp mã nguồn và commit GitHub; hai thành viên cùng thực hiện công việc theo tỷ lệ 50/50.
+Commands below run from the repository root. Runtime databases, credentials, virtual environments, local firmware configuration and PlatformIO build output are excluded from Git.
 
-\section{Yêu cầu môi trường}
-Máy phát triển cần Python 3.12, PlatformIO Core 6.2.0 hoặc extension PlatformIO đã cài trên VS Code, Git và trình duyệt. Phần nạp cần cáp dữ liệu, USB driver tương ứng và quyền mở cổng COM. Dựng báo cáo cần XeLaTeX từ MiKTeX/TeX Live với Times New Roman, Arial và Consolas. Các thư viện Python được liệt kê trong \code{requirements.txt}; phiên bản đã dùng được lưu ở \code{evidence/python_versions.json}.
+\section{Environment Requirements}
+The development environment uses Python 3.12, PlatformIO Core 6.2.0 or the VS Code PlatformIO extension, Git and a browser. Hardware upload requires a USB data cable and an accessible Serial port. Python packages are listed in \code{requirements.txt}; firmware libraries are pinned in \code{firmware/platformio.ini}. Report compilation uses XeLaTeX with Times New Roman, Arial and Consolas.
 
-Tiện ích \href{https://marketplace.visualstudio.com/items?itemName=lxvs.docx-previewer}{Docx Previewer -- lxvs.docx-previewer} đã được cài trên VS Code để mở \code{IoTReport_Template.docx}. Chọn file DOCX; nếu VS Code mở dạng nhị phân, dùng Open With rồi chọn Docx Previewer. Tiện ích dùng để xem, không thay thế toàn bộ khả năng chỉnh sửa Word. VS Code đã có PDF viewer để mở PDF đầu ra.
-
-\section{Cài đặt và cấu hình}
-\subsection{Lấy mã và tạo môi trường Python}
+\section{Installation and Configuration}
+\subsection{Clone and Install}
 \begin{verbatim}
 git clone https://github.com/Funacius/smartroom-iot-co3037.git
 cd smartroom-iot-co3037
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+\end{verbatim}
+The stored model is provided for the documented environment. To regenerate the default synthetic-data model:
+\begin{verbatim}
 .venv\Scripts\python ai/train.py
 \end{verbatim}
-Lệnh clone áp dụng cho repository công khai hiện tại. Lệnh train mặc định sinh dữ liệu có nhãn nguồn, xuất model, metrics, dự đoán từng dòng và confusion matrix. Môi trường khác phiên bản scikit-learn nên train lại trước khi chạy gateway.
+Training from a real dataset uses \code{--csv path.csv}, with temperature, humidity and binary label columns in time order. Only trusted model files should be loaded.
 
-\subsection{Cấu hình phần cứng}
-Copy \code{firmware/include/config.example.h} thành \code{config.local.h}. Kiểm tra GPIO11 (SDA), GPIO12 (SCL), GPIO6 (D3) cho tín hiệu driver; GPIO6 không phải nhãn D6 (GPIO9). Đặt logic active-high/low theo module, đổi SSID/mật khẩu AP và Basic Auth. LCD1602 nối cổng đỏ I2C2, không dùng D6--D5; cấu hình LCD\_ENABLED và LCD\_I2C\_ADDRESS trong config local nếu cần. Chỉ dùng environment standalone cho một board USB; không cần MAC, key hoặc channel của các role cũ.
+\subsection{Hardware Configuration}
+Copy \code{firmware/include/config.example.h} to \code{firmware/include/config.local.h}. Configure SDA GPIO11, SCL GPIO12 and fan GPIO6/D3, together with the driver's active-high/low setting and the AP/HTTP credentials. Connect DHT20 to I2C1, LCD1602 to I2C2 and the fan module to D4--D3.
 
-Flash 4~MB/no PSRAM là cấu hình build bảo thủ của dự án, cần đối chiếu revision thật. Nếu board yêu cầu bootloader mode, dùng BOOT/RESET theo hướng dẫn của thiết bị. Không tự động nạp vào COM3/COM4 Bluetooth chỉ vì các cổng đó xuất hiện.
+The standalone firmware probes LCD addresses 0x21, 0x27 and 0x3F. \code{LCD_ENABLED=0} disables the display. This environment does not require peer MAC addresses or ESP-NOW keys.
 
-\subsection{Cấu hình gateway và CoreIOT}
-Server lớp là \url{https://app.coreiot.io/home}. Sau đăng nhập, mở Entities $\rightarrow$ Devices, nhấn dấu cộng, tạo \code{smartroom-pc-gateway}, giữ profile mặc định cho lần thử đầu và bật Is gateway. Mở Manage credentials/Copy access token của thiết bị đó. Token là của gateway, không phải token child. Không gửi token trong cuộc trò chuyện.
+\subsection{Gateway and CoreIOT Configuration}
+The class portal is \url{https://app.coreiot.io/home}. Create or use \code{smartroom-pc-gateway} with the Is gateway option enabled. Obtain its access token; the gateway token is used rather than the child token.
 
-Chạy \code{python scripts/start_coreiot.py} tại gốc dự án. Chương trình hỏi token kín, tạo \code{runtime/coreiot_config.json} từ profile CoreIOT riêng và mở dashboard mô phỏng tại \code{127.0.0.1:8081}. Profile dùng \code{app.coreiot.io:1883}, không TLS, theo tài liệu CoreIOT; database mô phỏng cloud riêng tránh phát lại lịch sử demo local. Token chỉ truyền qua môi trường tiến trình con, không lưu cấu hình. Sau khi kết nối, tìm child \code{room-node-01} và kiểm tra Latest telemetry với \code{data_source=simulation}. Người dùng đã tự thêm switch qua Edit mode/Add widget: Initial state là time-series \code{fan}, bật/tắt gọi \code{setFan(true/false)}. RuleChain và Web notification đã chạy. Hướng dẫn REST tại \code{coreiot/UPDATE_EXISTING.md} chỉ là tùy chọn cho lần triển khai khác; không cần chạy khi đang sửa thủ công.
+The launcher creates \code{runtime/coreiot_config.json} from the class profile. Set \code{serial_port} to the board's COM port. COM11 was used in the laboratory. The profile uses \code{app.coreiot.io:1883} without TLS; credentials are entered privately and passed to the child process rather than stored in the configuration.
 
-Khi chạy phần cứng, sửa serial\_port thành cổng USB của YoloUNO trong runtime config rồi thêm \code{--hardware} cho script. Với endpoint khác có TLS, dùng profile chung \code{gateway/config.example.json} và cổng/chứng chỉ do quản trị cung cấp. Đọc đầy đủ \code{coreiot/README.md} để import dashboard, gắn chain và tạo recipient/template thông báo.
+The child \code{room-node-01} is registered by the gateway. Its dashboard alias points to this device. The Fan widget reads time-series \code{fan} and invokes \code{setFan} with a Boolean parameter. The exported dashboard and RuleChain configuration are in \code{coreiot/}, with detailed setup instructions in its README.
 
-Để nhập token kín trong PowerShell:
-\begin{verbatim}
-$secret = Read-Host 'Gateway access token' -AsSecureString
-$env:COREIOT_TOKEN = [System.Net.NetworkCredential]::new(
-  '', $secret).Password
-\end{verbatim}
-Trong terminal thực, có thể đặt phép gán token trên cùng một dòng như README. Không điền token vào source, report, ảnh chụp hoặc commit. Nếu server chỉ hỗ trợ cổng không TLS, xác nhận cấu hình lớp trước khi đổi mặc định; không tắt kiểm tra chứng chỉ để vượt lỗi hostname/CA.
-
-\section{Build, nạp và chạy}
-\subsection{Chạy mô phỏng khi không dùng board}
-\begin{verbatim}
-.venv\Scripts\python -m gateway.main --simulate
-\end{verbatim}
-Mở \code{http://127.0.0.1:8080}. Trong mỗi vòng 60 giây, có 20 giây bình thường, 20 giây nóng và 20 giây hồi phục. Xem alarm/AI/journal, thử bật/tắt và xuất CSV. Database simulation tách khỏi database hardware. Không có \code{--cloud} thì không kết nối CoreIOT và outbox sẽ tăng. Ctrl+C dừng dịch vụ.
-
-\subsection{Build và nạp firmware}
+\section{Build, Flash and Run}
+\subsection{Upload the Firmware}
+Close the gateway and any Serial Monitor before upload. Only one application can own the same Serial port.
 \begin{verbatim}
 pio run -d firmware -e standalone
 pio run -d firmware -e standalone -t upload --upload-port COM11
-pio device monitor --port COM11 --baud 115200
 \end{verbatim}
-COM11 là cổng đã dùng tại lab, phải kiểm tra và thay theo máy thực tế. Nếu \code{pio} chưa có trong PATH, dùng terminal PlatformIO hoặc gọi executable tại \code{.platformio/penv/Scripts/platformio.exe} trong thư mục người dùng. Tắt monitor đang giữ cổng USB trước khi chạy gateway. Nối USB của YoloUNO với PC; để chạy local không cloud, tạo \code{runtime/config.json} từ mẫu, sửa cổng rồi chạy:
+Replace COM11 with the current board port. When PlatformIO is not in PATH, its executable is available under \code{.platformio/penv/Scripts/platformio.exe} in the Windows user directory.
+
+\subsection{Run Hardware with CoreIOT}
+Connect the node and start the gateway from the repository root:
 \begin{verbatim}
-.venv\Scripts\python -m gateway.main --config runtime/config.json
+python scripts/start_coreiot.py --hardware
 \end{verbatim}
-Với tài khoản lớp đã cấu hình, dùng \code{python scripts/start_coreiot.py --hardware}, nhập token của gateway và mở \code{127.0.0.1:8081}. Dừng gateway mô phỏng trước khi chạy. Kiểm tra Latest telemetry có \code{data_source=hardware}. Điện thoại có thể vào AP \code{SmartRoom-Node}, mở \code{192.168.4.1} để xem dữ liệu và yêu cầu quạt; PC giữ Internet riêng và phải chạy gateway để cấp ID/ACK cho lệnh từ web node. Có thể dùng \code{--simulate --cloud} cho thử phần mềm, giữ nhãn simulation.
+Enter the gateway token at the private prompt. Open \code{http://127.0.0.1:8081}. Hardware readings carry \code{data_source=hardware}. For the board web, connect a phone to SmartRoom-Node and open \code{http://192.168.4.1}; the PC keeps its own Internet connection. Use the configured HTTP username and password. Board-web commands use the running PC gateway.
 
-\subsection{Chạy kiểm thử và dựng lại PDF}
+For local operation without cloud, copy \code{gateway/config.example.json} to \code{runtime/config.json}, set the Serial port and run:
 \begin{verbatim}
-.venv\Scripts\python -m pytest -q --junitxml=evidence/pytest.xml
-.venv\Scripts\python scripts/evaluate.py
-.venv\Scripts\python -m ai.evaluate
-.venv\Scripts\python scripts/check_fan_sync.py
-.venv\Scripts\python scripts/verify.py --firmware
-.venv\Scripts\python scripts/build_report.py
+python -m gateway.main --config runtime/config.json
 \end{verbatim}
-Script dựng báo cáo lấy mã môn, lớp, thành viên, tỷ lệ đóng góp, email và link từ \code{report/metadata.json}; đọc số đo AI/benchmark/JUnit rồi chạy XeLaTeX hai lượt. Mã môn CO3037 và lớp CC01 tạo tên PDF \code{CO3037_CC01_IoTReport.pdf}. Ngày trong metadata là ngày dựng báo cáo, cần cập nhật khi chốt bản nộp.
+The local default URL is \code{http://127.0.0.1:8080}.
 
-\code{python -m ai.evaluate} nạp nguyên model đã có và chỉ ghi kết quả đánh giá, không train lại. Bộ đánh giá hiện dành cho model/reference dữ liệu sinh của dự án; không dùng nhãn synthetic cho CSV thực. Bộ Chrome cần \code{playwright} và Google Chrome. Hướng dẫn thêm ô AI, score, inference time và nguồn dữ liệu trên dashboard hiện có nằm ở Mục 6 của \code{coreiot/README.md}; datasource vẫn là child \code{room-node-01}.
+\subsection{Simulation, Testing and Data Capture}
+\begin{verbatim}
+python -m gateway.main --simulate
+python scripts/verify.py --firmware
+python -m ai.evaluate
+python scripts/build_report.py
+\end{verbatim}
+Simulation is labelled separately and uses a separate database. The standalone cloud launcher without \code{--hardware} also uses simulation. AI evaluation reuses the stored model without retraining it.
 
-\subsection{Xử lý lỗi thường gặp}
+To record hardware readings while the gateway is running:
+\begin{verbatim}
+python scripts/record_hardware.py --url http://127.0.0.1:8081
+  --seconds 300 --output evidence/hardware/session.jsonl
+\end{verbatim}
+Run the recorder command on one line. It rejects simulated readings. Stop it before stopping the HTTP gateway. The event journal can also be downloaded from \code{/api/events.csv}.
+
+\subsection{Troubleshooting}
 \begin{longtable}{|P{4cm}|P{10.8cm}|}
-\hline Biểu hiện & Kiểm tra và cách xử lý \\ \hline
+\hline Symptom & Resolution \\ \hline
 \endfirsthead
-\hline Biểu hiện & Kiểm tra và cách xử lý \\ \hline
+\hline Symptom & Resolution \\ \hline
 \endhead
-Không có mẫu mới & Đúng COM, monitor đã đóng, cáp dữ liệu, DHT20/pin, environment standalone, chân I2C11/12 và nguồn module. Không sửa bằng cách tạo telemetry giả. \\ \hline
-Web node điều khiển không đổi quạt & PC gateway phải chạy; xem pending/failed và Serial ACK. Web node không tự cấp command ID. \\ \hline
-Lệnh luôn timeout sau đổi máy & Kiểm tra DB/NVS command ID. Nếu bắt đầu đợt mới và đã xóa DB, chủ ý đồng bộ/reset NVS node; sao lưu trước. \\ \hline
-Outbox tăng & Không bật cloud, sai hostname/token/TLS hoặc chưa đăng ký child. Kiểm tra token gateway và quyền server. \\ \hline
-CoreIOT không hiện dữ liệu & Tên child chính xác, gateway Is gateway, topic Gateway API tương thích; xác minh trên Latest telemetry trước dashboard. \\ \hline
-Alarm có nhưng không có thông báo & Notification rule/recipient/template và SMTP; alarm table không phải bằng chứng notification. \\ \hline
-Model không nạp hoặc sai phiên bản & Chạy lại train trong cùng môi trường rồi restart gateway; không nạp model từ nguồn không tin cậy. \\ \hline
+Serial access denied & Close other monitors/gateway processes holding the COM port. \\ \hline
+No new readings & Check the COM port, data cable, I2C connection and DHT20 return status. \\ \hline
+Board remains in upload mode & Press RST without holding BOOT to run the firmware. \\ \hline
+LCD does not show values & Use I2C2, the configured display address and appropriate contrast; restart after reconnecting. \\ \hline
+Board web cannot control the fan & Run the PC gateway and inspect command status/ACK. \\ \hline
+Command ID mismatch & Preserve the gateway database; deliberately synchronize DB/NVS when starting a new deployment. \\ \hline
+Outbox grows & Check cloud connectivity, gateway credentials and child registration. \\ \hline
+Fan switches off after 30 seconds & The firmware lease expires unless a new ON command is applied. \\ \hline
 \end{longtable}

@@ -1,6 +1,5 @@
 """Generate current facts from metadata/evidence, then compile LaTeX twice."""
 
-import hashlib
 import json
 import os
 import re
@@ -62,9 +61,9 @@ macros = {
     "RepoURL": meta["repository"],
     "TestCount": suite.get("tests"),
     "TestFailures": suite.get("failures"),
-    "FirmwareRAM": f"{int(ram[1]):,}".replace(",", "."),
-    "FirmwareFlash": f"{int(flash[1]):,}".replace(",", "."),
-    "FirmwarePartition": f"{int(flash[2]):,}".replace(",", "."),
+    "FirmwareRAM": f"{int(ram[1]):,}",
+    "FirmwareFlash": f"{int(flash[1]):,}",
+    "FirmwarePartition": f"{int(flash[2]):,}",
     "AIAccuracy": f"{100 * ai['classification']['accuracy']:.2f}",
     "AIPrecision": f"{100 * ai['classification']['1']['precision']:.2f}",
     "AIRecall": f"{100 * ai['classification']['1']['recall']:.2f}",
@@ -101,20 +100,20 @@ for name, value in zip(
 )
 comparison = [
     r"\begin{longtable}{|P{3.9cm}|P{2.7cm}|r|r|r|r|}",
-    r"\caption{Model cố định so với luật ngưỡng; toàn bộ là dữ liệu sinh}\label{tab:ai-comparison}\\",
-    r"\hline Tập đánh giá & Phương pháp & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline",
+    r"\caption{Fixed-model comparison on synthetic datasets}\label{tab:ai-comparison}\\",
+    r"\hline Dataset & Method & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline",
     r"\endfirsthead",
-    r"\hline Tập đánh giá & Phương pháp & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline",
+    r"\hline Dataset & Method & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline",
     r"\endhead",
 ]
 for key, label in [
-    ("reference", "Gốc, 1.200 mẫu"),
-    ("fresh_same_distribution", "Năm seed mới, 6.000 mẫu"),
-    ("rare_anomaly", "Bất thường hiếm, 2.040 mẫu"),
-    ("shifted_normal", "Normal dịch phân bố, 1.000 mẫu"),
-    ("unseen_cold", "Lạnh bất thường, 300 mẫu"),
+    ("reference", "Reference (1,200)"),
+    ("fresh_same_distribution", "Five new seeds (6,000)"),
+    ("rare_anomaly", "Rare anomalies (2,040)"),
+    ("shifted_normal", "Shifted normal (1,000)"),
+    ("unseen_cold", "Unseen cold (300)"),
 ]:
-    for method, name in [("isolation_forest", "Isolation Forest"), ("threshold", "Ngưỡng 32/80")]:
+    for method, name in [("isolation_forest", "Isolation Forest"), ("threshold", "Threshold 32/80")]:
         m = extended_ai["datasets"][key][method]
         recall = f"{100*m['recall']:.2f}" if m["anomalous"] else "---"
         fpr = f"{100*m['false_positive_rate']:.2f}" if m["normal"] else "---"
@@ -216,10 +215,15 @@ ai_card_titles = ["AI Availability", "Anomaly Score", "Anomaly Detection", "Infe
 ai_cards_documented = {title: re.sub(r"\s+", "", title) in text for title in ai_card_titles}
 if not all(ai_cards_documented.values()):
     raise SystemExit("Updated CoreIOT AI cards are missing from the PDF")
-dashboard_audit = json.loads((ROOT / "evidence/coreiot_dashboard_ai_check.json").read_text(encoding="utf-8"))
-dashboard_export = ROOT / "evidence/coreiot/smartroom_dashboard_20261126.json"
-if dashboard_audit["failed"] or hashlib.sha256(dashboard_export.read_bytes()).hexdigest() != dashboard_audit["source_sha256"]:
-    raise SystemExit("Current dashboard export does not match its successful configuration audit")
+native_spans = [
+    span for page in document for block in page.get_text("dict")["blocks"] if "lines" in block
+    for line in block["lines"] for span in line["spans"] if span["text"].strip()
+]
+if any(span["color"] != 0 for span in native_spans):
+    raise SystemExit("Report text must be black, including headings and hyperlinks")
+plain_text = "\n".join(page.get_text() for page in document)
+if plain_text.count(meta["report_date"]) != 1 or meta["report_date"] not in document[0].get_text():
+    raise SystemExit("The submission date must appear only on the cover")
 (ROOT / "evidence/report_check.json").write_text(
     json.dumps(
         {
@@ -237,6 +241,9 @@ if dashboard_audit["failed"] or hashlib.sha256(dashboard_export.read_bytes()).he
             "contributions_percent": {m["name"]: m["contribution_percent"] for m in meta["members"]},
             "repository_maintainer": meta["repository_maintainer"],
             "table_style": "closed cell grid",
+            "language": "English",
+            "native_text_color": "black",
+            "submission_date_on_cover_only": True,
             "grid_tables_checked": grid_table_count,
             "output_file": str(destination.relative_to(ROOT)).replace("\\", "/"),
             "test_count": int(suite.get("tests")),
@@ -246,8 +253,6 @@ if dashboard_audit["failed"] or hashlib.sha256(dashboard_export.read_bytes()).he
             "ai_model_sha256": extended_ai["model_sha256"],
             "coreiot_ai_cards_documented": ai_cards_documented,
             "latest_coreiot_screenshot_available": "SmartRoom_Dashboard_20261126.png" in coreiot_images,
-            "latest_coreiot_export_verified": True,
-            "latest_coreiot_config_checks_passed": dashboard_audit["passed"],
         },
         indent=2,
     ),

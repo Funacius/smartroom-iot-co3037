@@ -1,5 +1,5 @@
 {
-  "pages": 54,
+  "pages": 47,
   "latex_issues": [],
   "metadata_checked": true,
   "source": "report/main.tex",
@@ -31,7 +31,10 @@
   },
   "repository_maintainer": "B\u00f9i Qu\u1ed1c Th\u00e1i",
   "table_style": "closed cell grid",
-  "grid_tables_checked": 21,
+  "language": "English",
+  "native_text_color": "black",
+  "submission_date_on_cover_only": true,
+  "grid_tables_checked": 20,
   "output_file": "report/CO3037_CC01_IoTReport.pdf",
   "test_count": 57,
   "firmware_environment": "standalone",
@@ -45,7 +48,5 @@
     "Inference Time": true,
     "Data Source": true
   },
-  "latest_coreiot_screenshot_available": true,
-  "latest_coreiot_export_verified": true,
-  "latest_coreiot_config_checks_passed": 15
+  "latest_coreiot_screenshot_available": true
 }

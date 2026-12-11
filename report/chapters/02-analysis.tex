@@ -1,78 +1,75 @@
-\chapter{PHÂN TÍCH HỆ THỐNG}
-\section{Kiến trúc tổng thể}
-Hệ thống chọn mô hình IoT Gateway. Một YoloUNO đọc DHT20, hiển thị LCD1602, điều khiển driver quạt và cung cấp web cục bộ; node nối USB trực tiếp với PC. PC tổng hợp, lưu bền, suy luận và kết nối CoreIOT. Trên cloud, sensor được đại diện bằng child device \code{room-node-01}, qua gateway \code{smartroom-pc-gateway}.
+\chapter{SYSTEM ANALYSIS}
+\section{Overall Architecture}
+SmartRoom uses the IoT Gateway model. The YoloUNO reads the DHT20, drives the fan module, updates the LCD and provides a local web server. It exchanges JSONL messages with the PC over USB. The PC stores readings, runs AI and communicates with CoreIOT. The logical cloud devices are \code{smartroom-pc-gateway} and its child \code{room-node-01}.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/architecture.png}
-\caption{Kiến trúc thiết kế; mũi tên hai chiều thể hiện telemetry và điều khiển/ACK.}
+\caption{System architecture and bidirectional communication paths.}
 \end{figure}
-PC giúp cô lập phần kết nối cloud và AI khỏi firmware. USB Serial truyền telemetry, lệnh và ACK trực tiếp giữa node và PC. Board chỉ phát Wi-Fi AP cho web cục bộ; không cần kết nối Wi-Fi Internet hoặc cấu hình peer MAC. PC có thể dùng Wi-Fi hoặc Ethernet riêng để ra Internet. Khi kiểm tra web trên node, người dùng có thể dùng điện thoại kết nối AP; nếu PC đổi sang AP của node và mất Internet thì cloud tạm ngắt, outbox vẫn lưu dữ liệu.
+The PC maintains Internet access independently of the board's Wi-Fi access point. A phone can access the board web interface while the PC continues uploading to CoreIOT. USB avoids requiring the node to maintain its own cloud session and credentials.
 
-\section{Phân rã chức năng}
-Thu thập gồm đọc, kiểm tra mã lỗi, đóng gói, truyền và giải mã. Giám sát gồm kiểm tra cấu trúc, loại trùng, lưu đọc gần nhất và hiển thị. Phát hiện sự kiện gồm ngưỡng, hysteresis, AI và ghi journal. Điều khiển gồm kiểm tra tham số, cấp ID, retry, áp dụng GPIO, ACK và trả kết quả cho nguồn yêu cầu.
+\section{Functional Decomposition}
+Acquisition consists of reading, validating, packaging and transmitting a sample. Monitoring consists of input validation, duplicate filtering, persistent storage and display. Event processing combines threshold hysteresis, AI inference and transition logging. Control consists of parameter validation, ID allocation, retry, GPIO application, acknowledgement and response routing.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/decomposition.png}
-\caption{Phân rã các chức năng chính của SmartRoom.}
+\caption{Functional decomposition of SmartRoom.}
 \end{figure}
 
-\section{Các lớp tính năng}
-\subsection{Lớp cảm biến}
-DHT20 được chọn vì có hai đại lượng trên cùng bus I2C và tài liệu kết nối YoloUNO \cite{ohstem}. Thư viện được ghim phiên bản và firmware kiểm tra kết quả \code{read()} trước khi truyền. Chu kỳ 2 giây phục vụ demo và không phải chế độ tối ưu năng lượng. Sai số thực nghiệm chưa đo với thiết bị tham chiếu; báo cáo không biến thông số nhà sản xuất thành sai số thực đã chứng minh.
+\section{Feature Layers}
+\subsection{Sensor Layer}
+The DHT20 supplies temperature and relative humidity over I2C. Both values are acquired through one module, simplifying wiring and keeping the acquisition interface consistent with the available laboratory kit \cite{ohstem,dht20}. The two-second sampling interval supports the demonstration and monitoring workload. Firmware checks the library return status and numeric range before transmitting a reading.
 
-T01 không được đăng ký vì đề bài yêu cầu cảm biến I2C \emph{trên Tasmota}. Việc sử dụng I2C trong Arduino không đáp ứng điều kiện đó. Đây là khác biệt cần nêu rõ khi ánh xạ tiêu chí.
+The LCD1602 shares the I2C bus with a different device address. The fan uses a separate GPIO signal and its own module driver. I2C is implemented in Arduino firmware, so the project does not select T01, which specifically requires Tasmota.
 
-\subsection{Lớp truyền thông}
-Phương án chính dùng USB, không đăng ký ESP-NOW (T06). Các environment hai board cũ được giữ riêng để có thể mở rộng về sau, không nằm trong luồng build/demo mặc định. Không cần peer MAC, channel hoặc khóa radio cho environment standalone.
+\subsection{Communication Layer}
+USB Serial carries one JSON object per line at 115,200 baud. Telemetry includes device name, boot ID, sequence, temperature, humidity, fan state and source label. Commands use an integer ID and a Boolean state. The node reports the resulting GPIO state in its ACK.
 
-I2C dùng chung cho DHT20 và LCD1602 với địa chỉ khác nhau, còn GPIO6 dành cho tín hiệu driver quạt. Hai chức năng dùng chân khác nhau và được phục vụ luân phiên trong vòng lặp có lịch lấy mẫu bằng millis; không chờ hai giây bằng delay. Đọc DHT20 vẫn là lời gọi đồng bộ, nên chưa khẳng định mọi tác vụ chạy song song hoàn toàn hoặc có bảo đảm thời gian thực. Chập mạch phụ thuộc đấu dây/nguồn, không được giải quyết chỉ bằng cách tăng số board: cần đúng điện áp, mass theo module và driver chịu tải phù hợp.
+CoreIOT communication uses MQTT QoS 1. The class profile uses \code{app.coreiot.io:1883} without TLS, as specified in the CoreIOT connection guide \cite{coreiotconnect}. The adapter also supports CA-validated TLS for endpoints that provide it. Paho handles network callbacks, reconnection and publish acknowledgements \cite{paho}. A broker PUBACK confirms transport receipt; it does not establish actuator execution.
 
-USB dùng JSON một dòng một bản tin (JSONL). MQTT dùng QoS 1; token là của gateway. Mã hỗ trợ TLS với kiểm chứng CA hệ thống khi server cung cấp endpoint phù hợp. Với server lớp \code{app.coreiot.io}, profile riêng dùng cổng 1883 không TLS theo tài liệu chính thức \cite{coreiotconnect}. Paho cung cấp vòng lặp mạng và thông tin xác nhận publish \cite{paho}. Xác nhận broker không chứng minh cơ cấu vật lý đã chạy.
+\subsection{IoT Gateway Layer}
+A PC is used to share the development computer's storage, CPU and Internet connection. The gateway core is independent of the Serial, MQTT and HTTP adapters, enabling deterministic software tests. SQLite stores readings, events, commands and the outbox. A transaction writes the reading and outgoing telemetry together. SQLite WAL supports this local persistence model \cite{sqlite}.
 
-\subsection{Lớp IoT Gateway}
-PC được chọn thay vì Raspberry Pi để tận dụng máy học tập sẵn có. Module xử lý không phụ thuộc Serial/MQTT nên có thể kiểm tra bằng clock và transport giả. SQLite lưu readings, events, commands và outbox. Một giao dịch lưu reading cùng bản tin chờ gửi tránh trường hợp có dữ liệu hiển thị nhưng không có bản tin để phát lại sau khởi động.
+T08 covers acquisition and bidirectional command routing. T10 covers the PC interface. T15 covers registration and synchronization of the CoreIOT gateway and child, including telemetry and RPC replies.
 
-T08 bao gồm nhận dữ liệu và phân phối điều khiển hai chiều, không chỉ upload telemetry. T10 là HTTP dashboard tại loopback. T15 là tương tác với gateway/child trên CoreIOT: connect trước telemetry, re-register khi nối lại, nhận RPC có tên child và trả đúng request ID.
+\subsection{Artificial Intelligence Layer}
+The AI task is two-variable anomaly detection on the PC CPU (T09). Isolation Forest is trained on normal samples; its decision function marks negative scores as anomalous \cite{isolation}. Gateway inference is easier to inspect and update than deploying a model onto the microcontroller for this prototype.
 
-\subsection{Lớp trí tuệ nhân tạo}
-Bài toán là phát hiện bất thường hai biến tại PC (T09). So với việc đưa TinyML lên board, hướng này dễ theo dõi dữ liệu, thay model và đo hiệu năng cho nhóm hai người. Isolation Forest được huấn luyện từ mẫu bình thường; \code{decision_function < 0} được xem là bất thường theo API thư viện \cite{isolation}.
+The model is trained on synthetic data with a fixed seed and a separate test set. It can also be trained using a validated, time-ordered CSV dataset. AI is not deployed as TinyML and does not use an on-device GPU.
 
-Không dùng GPU và không đăng ký T04, T05 hoặc N04. Bộ dữ liệu mặc định được sinh có seed; dữ liệu thật có thể nhập CSV. Việc tách tập trước khi huấn luyện là yêu cầu phương pháp: không dùng nhãn/tập test để tạo hoặc điều chỉnh model. Kết quả từ dữ liệu sinh chỉ cho thấy pipeline hoạt động theo giả thiết sinh dữ liệu.
+\subsection{Application Layer and CoreIOT Platform}
+The custom PC dashboard displays readings, history, AI output, outbox size and command state. It also provides an event journal and CSV export (N06). The board web provides local display and control (T07).
 
-\subsection{Lớp ứng dụng và nền tảng CoreIOT}
-Ứng dụng local do dự án viết hiển thị lịch sử, tuổi bản tin, AI, outbox và journal. N06 tập trung vào phát hiện và ghi sự kiện lâu dài; không tự nhận N05 chỉ vì giao diện co giãn trên điện thoại.
+The CoreIOT application uses adapted template widgets (T11), a RuleChain (T12), notifications (T13) and gateway-child synchronization (T15). Rule nodes route messages by their outgoing relations \cite{ruleengine}. An alarm record and a delivered notification are separate outputs of the application.
 
-CoreIOT được chuẩn bị dashboard dựa trên template (T11), RuleChain (T12), hướng dẫn notification (T13) và adapter Gateway API (T15). Alarm và notification là hai chức năng khác nhau: alarm có bản ghi trạng thái; notification phải thực sự đến recipient. Rule engine cho phép nối các node xử lý theo quan hệ đầu ra \cite{ruleengine}.
-
-\section{Ánh xạ tính năng -- yếu tố công nghệ}
+\section{Feature--Technology Element Mapping}
 \begin{table}[H]\centering\small
-\caption{Ánh xạ tính năng với danh sách chấm điểm}
-\begin{tabular}{|P{1.1cm}|P{5.8cm}|P{3.3cm}|P{4.3cm}|}
-\hline Tính năng & Vai trò & Mã công nghệ & Khối thực hiện \\ \hline
-F01 & Cảm biến gửi dữ liệu USB & T08 & YoloUNO $\rightarrow$ PC \\ \hline
-F02 & Tổng hợp và giám sát local & T08, T10 & PC gateway \\ \hline
-F03 & Phát hiện/ghi cảnh báo; xử lý cloud & T12, T13, N06 & PC và CoreIOT \\ \hline
-F04 & Phân tích AI trên gateway & T09 & PC CPU \\ \hline
-F05 & Điều khiển có ACK, web trên board & T07, T08, T10 & YoloUNO và PC \\ \hline
-F06 & Telemetry/RPC theo child qua gateway & T08, T15 & PC và CoreIOT \\ \hline
-F07 & Giao diện template và RuleChain & T11, T12, T13 & CoreIOT \\ \hline
-F08 & Journal sự kiện và xuất CSV & T10, N06 & Dashboard/SQLite \\ \hline
+\caption{Mapping system features to technology elements}
+\begin{tabular}{|P{1.3cm}|P{5.7cm}|P{3cm}|P{4.5cm}|}
+\hline Feature & Role & Codes & Component \\ \hline
+F01 & Sensor acquisition and USB forwarding & T08 & YoloUNO, PC \\ \hline
+F02 & Monitoring, storage and display & T08, T10 & PC, LCD \\ \hline
+F03 & Event processing and alerts & T12, T13, N06 & PC, CoreIOT \\ \hline
+F04 & Gateway anomaly inference & T09 & PC CPU \\ \hline
+F05 & Acknowledged control and board web & T07, T08, T10 & YoloUNO, PC \\ \hline
+F06 & Child telemetry and RPC synchronization & T08, T15 & PC, CoreIOT \\ \hline
+F07 & Cloud dashboard and alarm processing & T11, T12, T13 & CoreIOT \\ \hline
+F08 & Persistent journal and CSV export & T10, N06 & PC dashboard \\ \hline
 \end{tabular}
 \end{table}
-Các mã không chọn được liệt kê rõ trong bảng tự đánh giá ở đầu báo cáo. Cách chọn ưu tiên luồng demo thống nhất thay vì ghép nhiều giao thức không phục vụ vấn đề đã nêu.
 
-\section{Công nghệ ngoài danh sách}
-SQLite, HTTP/JSONL và thư viện Python là công cụ triển khai, không được cộng điểm công nghệ độc lập. SQLite cung cấp lưu trữ giao dịch và WAL, phù hợp outbox trên một máy tính \cite{sqlite}. HTTP giúp trình duyệt đọc trạng thái; JSONL giúp phân tách bản tin Serial có thể bị chia thành nhiều lần đọc. Joblib được dùng lưu model do dự án huấn luyện; chỉ nạp file tin cậy vì định dạng này có thể thực thi khi deserialize.
+\section{New Technologies}
+SQLite, HTTP, JSONL and Python libraries support implementation rather than adding independent technology points. JSONL provides message boundaries across fragmented Serial reads. HTTP provides browser access to the current state and control endpoint. Joblib stores the trained model; the application loads the team's trusted model file.
 
-\section{Danh sách phần cứng}
+\section{Hardware List}
 \begin{table}[H]\centering\small
-\caption{Cấu hình phần cứng của phương án một board}
-\begin{tabular}{|c|P{4.5cm}|P{2.9cm}|c|P{5.6cm}|}
-\hline STT & Thành phần & Giao tiếp & SL & Vai trò / điều kiện \\ \hline
-1 & YoloUNO ESP32-S3 & I2C/GPIO/USB & 1 & Cảm biến, quạt và web chung board; xác nhận revision/pinout. \\ \hline
-2 & Module DHT20 & I2C & 1 & Đo nhiệt độ/độ ẩm; đối chiếu nguồn cấp và pull-up module. \\ \hline
-3 & Quạt DC thấp áp và driver & GPIO vào driver & 1 bộ & Driver tương thích logic 3,3 V; không cấp tải từ GPIO. \\ \hline
-4 & Cáp USB dữ liệu & USB CDC & 1 & Nạp và nối node; đóng monitor trước khi gateway mở cổng. \\ \hline
-5 & LCD1602 của bộ kit & I2C2 & 1 & Hiển thị số đo và Fan ON/OFF; không phải LVGL N03. \\ \hline
-6 & Máy tính có Internet & USB + mạng & 1 & Python, SQLite, AI, MQTT và HTTP. \\ \hline
+\caption{Hardware configuration}
+\begin{tabular}{|c|P{4cm}|P{2.7cm}|c|P{6cm}|}
+\hline No. & Component & Interface & Qty & Role \\ \hline
+1 & YoloUNO ESP32-S3 & USB, I2C, GPIO & 1 & Acquisition, control, display and web server \\ \hline
+2 & DHT20 module & I2C1 & 1 & Air temperature and relative humidity \\ \hline
+3 & LCD1602 module & I2C2 & 1 & Local readings and fan-state display \\ \hline
+4 & Low-voltage fan and driver module & D3 / GPIO6 & 1 set & Actuation through a compatible driver \\ \hline
+5 & USB data cable & USB & 1 & Power, upload and PC communication \\ \hline
+6 & PC with Internet access & USB, network & 1 & Gateway, SQLite, AI, HTTP and MQTT \\ \hline
 \end{tabular}
 \end{table}
-Phần cứng dùng từ lab, chưa lập bảng chi phí mua sắm riêng. DHT20, quạt và LCD đã có ảnh/video lắp thật. Dự án không yêu cầu mua thêm thiết bị chỉ để tăng số lượng mã chấm điểm.
+The prototype uses laboratory equipment. The fan motor is powered through its driver module rather than directly from a GPIO.

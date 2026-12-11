@@ -1,17 +1,17 @@
 \begin{longtable}{|P{3.9cm}|P{2.7cm}|r|r|r|r|}
-\caption{Model cố định so với luật ngưỡng; toàn bộ là dữ liệu sinh}\label{tab:ai-comparison}\\
-\hline Tập đánh giá & Phương pháp & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline
+\caption{Fixed-model comparison on synthetic datasets}\label{tab:ai-comparison}\\
+\hline Dataset & Method & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline
 \endfirsthead
-\hline Tập đánh giá & Phương pháp & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline
+\hline Dataset & Method & Acc. (\%) & Recall (\%) & FPR (\%) & F1 \\ \hline
 \endhead
-Gốc, 1.200 mẫu & Isolation Forest & 98.58 & 99.25 & 1.75 & 0.9790 \\ \hline
-Gốc, 1.200 mẫu & Ngưỡng 32/80 & 99.67 & 99.00 & 0.00 & 0.9950 \\ \hline
-Năm seed mới, 6.000 mẫu & Isolation Forest & 98.30 & 97.80 & 1.45 & 0.9746 \\ \hline
-Năm seed mới, 6.000 mẫu & Ngưỡng 32/80 & 99.88 & 99.65 & 0.00 & 0.9982 \\ \hline
-Bất thường hiếm, 2.040 mẫu & Isolation Forest & 98.68 & 100.00 & 1.35 & 0.7477 \\ \hline
-Bất thường hiếm, 2.040 mẫu & Ngưỡng 32/80 & 99.95 & 100.00 & 0.05 & 0.9877 \\ \hline
-Normal dịch phân bố, 1.000 mẫu & Isolation Forest & 79.90 & --- & 20.10 & --- \\ \hline
-Normal dịch phân bố, 1.000 mẫu & Ngưỡng 32/80 & 99.00 & --- & 1.00 & --- \\ \hline
-Lạnh bất thường, 300 mẫu & Isolation Forest & 100.00 & 100.00 & --- & 1.0000 \\ \hline
-Lạnh bất thường, 300 mẫu & Ngưỡng 32/80 & 0.00 & 0.00 & --- & 0.0000 \\ \hline
+Reference (1,200) & Isolation Forest & 98.58 & 99.25 & 1.75 & 0.9790 \\ \hline
+Reference (1,200) & Threshold 32/80 & 99.67 & 99.00 & 0.00 & 0.9950 \\ \hline
+Five new seeds (6,000) & Isolation Forest & 98.30 & 97.80 & 1.45 & 0.9746 \\ \hline
+Five new seeds (6,000) & Threshold 32/80 & 99.88 & 99.65 & 0.00 & 0.9982 \\ \hline
+Rare anomalies (2,040) & Isolation Forest & 98.68 & 100.00 & 1.35 & 0.7477 \\ \hline
+Rare anomalies (2,040) & Threshold 32/80 & 99.95 & 100.00 & 0.05 & 0.9877 \\ \hline
+Shifted normal (1,000) & Isolation Forest & 79.90 & --- & 20.10 & --- \\ \hline
+Shifted normal (1,000) & Threshold 32/80 & 99.00 & --- & 1.00 & --- \\ \hline
+Unseen cold (300) & Isolation Forest & 100.00 & 100.00 & --- & 1.0000 \\ \hline
+Unseen cold (300) & Threshold 32/80 & 0.00 & 0.00 & --- & 0.0000 \\ \hline
 \end{longtable}

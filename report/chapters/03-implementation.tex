@@ -1,71 +1,71 @@
-\chapter{HIỆN THỰC HỆ THỐNG}
-\section{Phần cứng và sơ đồ nối dây}
+\chapter{SYSTEM IMPLEMENTATION}
+\section{Hardware and Wiring Diagrams}
+The DHT20 connects to I2C1 and the LCD1602 to I2C2. The shared bus uses GPIO11 for SDA and GPIO12 for SCL. The fan driver uses D3, corresponding to GPIO6; D6 is a different board pin \cite{yolopinout}. The kit connectors provide the module power and signal connections.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/wiring_proposed.png}
-\caption{Sơ đồ các cổng đã dùng: DHT20/I2C1, LCD1602/I2C2 và quạt/D3; ảnh lắp thật được trích riêng từ video.}
+\caption{Connections between the node, I2C modules and fan driver.}
 \end{figure}
-Theo pinout OhStem, SDA là GPIO11, SCL là GPIO12; GPIO6 ứng với D3, còn nhãn D6 ứng với GPIO9 \cite{yolopinout}. Dự án chọn GPIO6 cho tín hiệu driver, không cắm nhầm sang D6. Trước khi cấp điện phải đối chiếu board thực tế và thông số module. Driver cần nhận logic 3,3~V; nguồn tải quạt cấp qua driver, mass tham chiếu theo module, không cấp quạt từ GPIO. Module quạt và LCD đã chạy tại lab; ảnh video cho thấy cách lắp thực. Sơ đồ khối không thay thế sơ đồ điện chi tiết của module.
-
-Board definition \code{firmware/boards/yolo_uno.json} là cấu hình build riêng: ESP32-S3, 240~MHz, flash 4~MB, DIO, không bật PSRAM và dùng variant generic với GPIO khai báo tường minh. Đây không phải khẳng định mọi revision YoloUNO đều có cùng dung lượng flash. Cấu hình này đã build và boot trên board lab có flash vật lý 16 MB, PSRAM 8 MB được esptool nhận diện; firmware hiện không bật PSRAM và dùng phân vùng build bảo thủ 4 MB.
-
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../evidence/hardware/video_hardware_0043.jpg}
-\caption{Mạch thật, LCD1602, DHT20 và module quạt; khung hình 00:43 của video cuối, không phải ảnh sinh.}
+\caption{Laboratory prototype with the DHT20, LCD1602 and fan module, shown at 00:43 in the demonstration.}
 \label{fig:hardware-real}
 \end{figure}
+The board used in the laboratory was identified as an ESP32-S3 with 16 MB flash and 8 MB embedded PSRAM. The project uses a conservative 4 MB build configuration with DIO flash and no PSRAM allocation. The firmware was uploaded and executed with this configuration.
 
-\section{Firmware thiết bị}
-\subsection{Một node USB dùng chung cho cảm biến và quạt}
-Environment mặc định \code{standalone} chỉ biên dịch \code{firmware/src/standalone.cpp}. Firmware đọc DHT20, điều khiển GPIO, LCD, web và USB JSONL; không khởi tạo ESP-NOW. Ghim espressif32 6.13.0, Arduino-ESP32 2.0.17, ArduinoJson 6.21.5, DHT20 0.3.2 và LiquidCrystal\_I2C 1.1.4; log build/nạp ở \code{evidence/firmware_build.log} và \code{evidence/hardware/upload_lcd1602_20261211.log}.
+\section{Device Firmware}
+\subsection{Sensor and Actuator Node}
+The PlatformIO environment \code{standalone} builds \code{firmware/src/standalone.cpp}. Dependencies are pinned to espressif32 6.13.0, Arduino-ESP32 2.0.17, ArduinoJson 6.21.5, DHT20 0.3.2 and LiquidCrystal\_I2C 1.1.4. The firmware performs sensing, fan control, LCD updates, USB communication and HTTP service on one node.
 
-Sau boot, firmware đặt mức điện tắt trước khi mở chân output, tạo boot ID ngẫu nhiên và đọc command ID cuối từ NVS. I2C được mở ở GPIO11/12. Lịch \code{millis()} lấy mẫu mỗi 2 giây; giữa các lần lấy mẫu, loop xử lý Serial, web và thời hạn quạt. Lời gọi đọc DHT20 vẫn đồng bộ, không phải xử lý song song hoàn toàn. Chưa đo độ trễ vòng lặp thực tế khi vừa đọc cảm biến vừa thao tác web/quạt.
+At startup, the inactive GPIO level is set before enabling the fan output. The firmware creates a boot ID, opens NVS and restores the most recent command ID. It initializes I2C, the LCD, DHT20 and Wi-Fi access point. The loop services Serial input and web requests, checks the fan lease, samples the sensor on a millis-based schedule and refreshes the LCD. Sensor reading remains synchronous; scheduling avoids a two-second blocking delay between samples.
 
-Chỉ khi \code{read()} thành công và giá trị hữu hạn trong miền chấp nhận mới phát telemetry. Khi lỗi, node tắt đầu ra quạt và không sinh số đo thay thế; web báo \code{sensor_ok=false}, PC sẽ stale nếu không có mẫu mới. Hai chức năng dùng bus I2C và GPIO riêng; cần kiểm tra nguồn/driver để tải quạt không làm sụt nguồn hoặc nhiễu dữ liệu cảm biến.
+Only successful, finite readings within the accepted ranges are transmitted. A sensor error suppresses that sample and switches the fan output off. The next valid reading resumes telemetry. Firmware does not replace an invalid sample with zero or synthetic data.
 
-Lệnh quạt đặt trạng thái boolean, không toggle. ID tăng phải ghi NVS thành công trước khi áp dụng; ID cũ bị từ chối. ID lặp chỉ ACK đầu ra hiện tại, không áp dụng lại và không gia hạn lease. Khi bật, quạt có lease 30 giây rồi tự tắt; lỗi cảm biến cũng đưa đầu ra về tắt. Telemetry sau đó công bố trạng thái mới. ACK xác nhận đầu ra firmware, chưa phải đo tốc độ hay dòng điện quạt.
+Fan commands set a Boolean state rather than toggling it. A new command ID is persisted in NVS before changing the output. Older IDs are rejected; a repeated ID returns the current output without reapplying the command or extending its lease. An ON command expires after 30 seconds, after which the firmware switches the output off. The next telemetry sample reports the resulting state.
 
-\paragraph{LCD1602 trên bus I2C.}
-LCD của bộ kit nối cổng đỏ I2C2, DHT20 nối I2C1 theo tài liệu OhStem \cite{ohstem,lcd1602}. Firmware thử địa chỉ LCD 0x21, 0x27 và 0x3F, không ghi lệnh LCD vào địa chỉ DHT20 0x38. Dòng đầu hiện nhiệt độ một chữ số thập phân và độ ẩm làm tròn; dòng sau hiện Fan ON/OFF. Telemetry giữ số thực gốc. Chỉ ghi lại hàng có nội dung đổi, đệm khoảng trắng, không clear liên tục. Khi không thấy/mất LCD thì bỏ cập nhật LCD; lỗi cảm biến được hiển thị DHT20 ERROR. Các nhánh lỗi này đã biên dịch, chưa thử fault injection vật lý. Lượt kiểm tra thật xác nhận số đo và Fan ON rồi OFF; xem Chương 4. Không đăng ký N03 vì đây không phải LVGL.
+\paragraph{LCD1602 interface.}
+The display uses the same I2C bus as the DHT20, with its own address. The firmware probes 0x21, 0x27 and 0x3F for the LCD and excludes the DHT20 address 0x38 from display writes. The OhStem LCD example uses LiquidCrystal\_I2C and address 0x21 \cite{lcd1602}.
 
-\subsection{Web server trên thiết bị (T07)}
-Node chạy \code{WebServer} cổng 80, AP \code{SmartRoom-Node}. Điện thoại kết nối AP và mở \code{192.168.4.1}; trang tự viết đọc \code{/api/state}, hiển thị nhiệt độ, độ ẩm, quạt và tuổi dữ liệu. API \code{/api/fan} nhận boolean, phát \code{local_command} qua USB tới PC để cấp ID và dùng chung retry/ACK với lệnh cloud. HTTP 202 chỉ xác nhận gửi yêu cầu. Điều khiển cần PC gateway đang chạy; đọc DHT20, xem web và lease tắt quạt vẫn chạy khi PC ngừng.
+The first row displays temperature to one decimal place and rounded relative humidity; the second shows Fan ON/OFF. Telemetry retains the original floating-point humidity value. Only changed rows are overwritten, with spaces padding the remainder of each row. The normal update loop does not repeatedly clear the display. When a sensor error occurs, the first row displays DHT20 ERROR. If the display is unavailable, LCD updates are disabled while the other node functions continue.
 
-Trang yêu cầu Basic Auth; đổi mật khẩu AP và quản trị trong cấu hình local. Basic Auth qua HTTP chỉ phù hợp AP lab riêng, không thay thế HTTPS. Video cuối tại khoảng 02:02 cho thấy web SmartRoom Node trên điện thoại bên cạnh mạch; khung hình được trích ở Hình \ref{fig:hardware-web}. Không dùng web PC thay cho web trên thiết bị.
+\subsection{On-device Web Server (T07)}
+The node runs an HTTP server on port 80 and exposes the \code{SmartRoom-Node} access point. A phone connected to this AP opens \code{http://192.168.4.1}. The interface reads \code{/api/state}, showing temperature, humidity, fan state and data age.
 
+The \code{/api/fan} endpoint accepts a Boolean value and emits a USB \code{local_command}. The PC assigns the persistent command ID and routes it back to the node through the normal ACK path. Consequently, web control requires the gateway to run; direct sensor display on the board remains available independently. HTTP 202 indicates acceptance of a request, while the actual fan state is confirmed through ACK/telemetry.
+
+The AP and HTTP interface use configured passwords and Basic Authentication. This interface is intended for the laboratory AP network.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../evidence/hardware/video_board_web_0202.jpg}
-\caption{Web SmartRoom Node trên điện thoại cạnh mạch; khung hình 02:02 của video demo.}
+\caption{SmartRoom Node web interface on a phone beside the physical prototype, at 02:02.}
 \label{fig:hardware-web}
 \end{figure}
 
-\section{Truyền thông giữa các thiết bị}
+\section{Device-to-Device Communication}
+USB JSONL provides the link between the node and the PC at 115,200 baud. Each message is terminated by a newline. The receiver reconstructs fragmented reads, ignores non-JSON startup messages and validates message structure. Buffer and line lengths are bounded.
 \begin{table}[H]\centering\small
-\caption{Giao thức USB JSONL của node và PC, 115.200 baud}
-\begin{tabular}{|P{3cm}|P{4.2cm}|P{7.1cm}|}
-\hline Loại & Chiều truyền & Nội dung chính \\ \hline
-telemetry & YoloUNO $\rightarrow$ PC & device, boot, seq, temperature, humidity, fan, data\_source=hardware. \\ \hline
-command & PC $\rightarrow$ YoloUNO & id nguyên dương và value boolean. \\ \hline
-ack & YoloUNO $\rightarrow$ PC & id lệnh và value đầu ra hiện tại. \\ \hline
-local\_command & Web node $\rightarrow$ PC qua USB & value boolean; PC cấp ID rồi gửi command trở lại node. \\ \hline
+\caption{USB message types}
+\begin{tabular}{|P{3cm}|P{4.1cm}|P{7.2cm}|}
+\hline Type & Direction & Main fields \\ \hline
+telemetry & Node to PC & device, boot, seq, temperature, humidity, fan, data\_source \\ \hline
+command & PC to node & Positive integer id and Boolean value \\ \hline
+ack & Node to PC & Command id and current output value \\ \hline
+local\_command & Board web to PC through USB & Requested Boolean value \\ \hline
 \end{tabular}
 \end{table}
-Mỗi bản tin là một object JSON kết thúc bằng newline. Node giới hạn độ dài dòng và công việc đọc Serial mỗi vòng; dòng quá dài bị bỏ đến newline kế tiếp. Gateway ghép các lần đọc bị chia, bỏ log boot không phải JSON và từ chối dữ liệu sai cấu trúc. Chống trùng dùng \code{(device,boot,seq)}; sequence cũ trong cùng boot bị bỏ. Boot ngẫu nhiên 32 bit vẫn có xác suất va chạm, và sequence có giới hạn 32 bit; đây chưa phải giao thức tổng quát cho mọi vòng đời thiết bị.
-
-Ví dụ một mẫu USB hợp lệ:
+A telemetry message has the following form:
 \begin{verbatim}
 {"type":"telemetry","device":"room-node-01",
  "boot":1234,"seq":8,"temperature":27.6,
  "humidity":61.2,"fan":false,"data_source":"hardware"}
 \end{verbatim}
-Các role \code{sensor}/\code{bridge} và khung ESP-NOW cũ vẫn được giữ để mở rộng tùy chọn \cite{espnow}; chúng bị loại khỏi build standalone bằng source filter, không cần nạp và không dùng đăng ký điểm T06 trong phương án chính. USB JSONL, ACK và các mẫu khi quạt/LCD hoạt động đã lưu ở evidence/hardware; video bổ sung ảnh lắp thực và các giao diện.
+Duplicate filtering uses \code{(device,boot,seq)}. Within one boot, non-increasing sequences are discarded. Boot IDs and sequence counters are 32-bit values. The deployment uses USB rather than ESP-NOW; legacy sensor/bridge source is excluded from the standalone environment.
 
 \section{IoT Gateway}
-\subsection{Thu thập, lưu trữ và đường điều khiển (T08, T15)}
-\code{gateway/core.py} chứa logic, \code{transports.py} chứa adapter Serial/mô phỏng/MQTT và \code{server.py} cung cấp HTTP. Khi nhận mẫu, gateway kiểm tra tên thiết bị, boot/seq kiểu integer, fan kiểu boolean, nhiệt độ hữu hạn trong $[-40,85]$ và độ ẩm trong $[0,100]$. Miền chấp nhận là hàng rào dữ liệu đầu vào, không phải sai số hay giới hạn đo đã thực nghiệm của cảm biến.
+\subsection{Acquisition, Storage and Control (T08, T15)}
+\code{gateway/core.py} contains processing and state management. Serial, simulation and MQTT adapters are in \code{gateway/transports.py}; the HTTP interface is in \code{gateway/server.py}. The gateway checks the device identifier, integer boot/sequence, Boolean fan state, finite temperature in $[-40,85]$ and humidity in $[0,100]$.
 
-Bảng readings lưu mẫu; events lưu chuyển trạng thái; commands lưu yêu cầu điều khiển; outbox lưu topic/payload cần gửi. Ngưỡng và AI được tính trước khi lưu reading + event + outbox trong cùng giao dịch. Khi outbox đủ 100.000 bản tin, mẫu mới bị từ chối và báo lỗi thay vì âm thầm xóa dữ liệu chưa gửi. Đây là giới hạn theo số bản tin, chưa phải hạn mức tổng dung lượng đĩa.
+SQLite contains four main tables: readings, events, commands and outbox. Processing applies threshold/AI analysis, then stores a reading, its state transitions and the outgoing payload in one transaction. The outbox is limited to 100,000 messages; when full, new input is rejected rather than deleting unsent data.
 
-Khi cloud nối lại, adapter đăng ký child bằng \code{v1/gateway/connect} trước khi flush telemetry. Topic, cấu trúc và tên child được triển khai theo Gateway API chuẩn \cite{gatewayapi}. Người dùng đã xác nhận Latest telemetry và nút RPC; gateway ghi các command có RPC ID và trạng thái applied với node mô phỏng. Bản tin telemetry có dạng:
+After an MQTT connection is established, the gateway registers the child through \code{v1/gateway/connect} before sending telemetry. The message format follows the ThingsBoard Gateway API \cite{gatewayapi}:
 \begin{verbatim}
 Topic: v1/gateway/telemetry
 {"room-node-01":[{"ts":1795000000000,"values":{
@@ -73,158 +73,122 @@ Topic: v1/gateway/telemetry
   "anomaly":false,"threshold_alarm":false,
   "data_source":"hardware"}}]}
 \end{verbatim}
-Timestamp là thời gian PC nhận, không phải thời điểm cảm biến lấy mẫu đã đồng bộ clock. Vì vậy không thể suy ra độ trễ USB hoặc end-to-end từ phép trừ timestamp không cùng hệ quy chiếu.
+Timestamps represent PC receipt time. Outbox records are removed after a QoS 1 PUBACK. A message can be replayed if the PC stops after broker receipt but before deletion, giving at-least-once delivery semantics.
 
-Outbox chỉ xóa sau khi Paho báo PUBACK QoS 1. Nếu broker đã nhận và PC tắt trước khi xóa, bản tin có thể gửi lại; hệ thống có ngữ nghĩa \emph{at least once}. PUBACK không xác nhận RuleChain hoặc widget đã cập nhật. Hiện readings/events chưa có chính sách lưu trữ cuốn chiếu nên cần theo dõi ổ đĩa khi chạy lâu.
-
-RPC nhận từ cloud có dạng:
+The gateway receives RPC requests addressed to the child:
 \begin{verbatim}
 {"device":"room-node-01","data":{
   "id":14,"method":"setFan","params":true}}
 \end{verbatim}
-Gateway ghi pending và ánh xạ request ID cloud vào command ID local bền. Chỉ khi nhận ACK đúng ID/giá trị mới gửi:
+The cloud request ID maps to a persistent local command ID. A matching ACK produces the reply:
 \begin{verbatim}
 Topic: v1/gateway/rpc
 {"device":"room-node-01","id":14,
  "data":{"success":true,"fan":true,"detail":"Device ACK"}}
 \end{verbatim}
+Only one command is pending at a time. A command remains pending until a matching ID/value is acknowledged or its TTL expires. Late acknowledgements do not convert an expired command to applied. MQTT-session scoping allows a cloud request ID to be reused after reconnection without confusing it with an earlier request.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/command_state.png}
-\caption{Lệnh hoàn thành bằng ACK; hết TTL không suy diễn trạng thái vật lý.}
+\caption{Command-state transitions and response routing.}
 \end{figure}
-Mỗi thời điểm chỉ cho một lệnh pending để tránh retry bật/tắt đến đảo thứ tự. Trường hợp hết TTL được ghi failed; ACK đến muộn không đổi thành applied. Trạng thái thực tế vẫn theo telemetry, vì ACK có thể mất sau khi GPIO đã đổi. ACK xác nhận trạng thái đầu ra do firmware báo, chưa đo dòng điện hoặc tốc độ quạt.
 
-Trong lần kiểm tra ngày 26/11, request ID RPC được dùng lại nhưng SQLite còn lệnh từ phiên cũ, khiến lệnh mới bị coi là lặp hoặc khác tham số. Bản sửa thêm phạm vi phiên MQTT vào khóa chống lặp; mỗi kết nối thành công có session ID riêng. ID lệnh local gửi xuống node vẫn tăng và lưu bền. Test kiểm tra cả lệnh cùng/khác giá trị giữa hai phiên và lệnh lặp trong cùng phiên. Sau khi khởi động lại bản sửa, người dùng xác nhận web--CoreIOT đồng bộ hai chiều; API gateway ghi các RPC ID 4, 5, 6 tương ứng lệnh 18, 19, 20 đều applied. Minh chứng nằm ở \code{evidence/fan_sync_live_check.json}; sensor vẫn mô phỏng.
+\subsection{Local Monitoring and Control Interface (T10)}
+The PC HTTP server binds to loopback. \code{/api/state} returns the latest sample, up to 120 history samples, 60 recent events, 20 commands and the outbox count. Readings become stale after 15 seconds without a new sample.
 
-\subsection{Giao diện giám sát và điều khiển (T10)}
-HTTP server mặc định chỉ bind \code{127.0.0.1}. API \code{/api/state} trả reading mới nhất, 120 mẫu gần nhất, 60 sự kiện gần nhất, 20 lệnh gần nhất và số outbox. Sau 15 giây không có mẫu mới, trạng thái hiển thị stale. Dashboard dùng một switch bật/tắt và phân biệt pending/applied/failed. Switch cập nhật từ telemetry hoặc ACK mới hơn bản tin gần nhất, tạm khóa khi chờ xác nhận hoặc mất dữ liệu mới. Cập nhật do RPC không tự phát thêm POST từ web, tránh vòng lặp điều khiển. Phản hồi HTTP 202 chỉ có nghĩa nhận yêu cầu, không phải lệnh đã thực thi.
-
+The fan switch reflects confirmed device state. It is disabled while a request is pending or data is stale. State changes received from cloud RPC update the page without generating another POST, preventing control loops. The dashboard distinguishes pending, applied and failed commands. Cross-origin browser writes are checked against the host, and displayed data is inserted as text.
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,height=.70\textheight,keepaspectratio]{../evidence/dashboard_current_desktop.png}
-\caption{Ảnh Chrome ngày 26/11 của gateway đang chạy tại cổng 8081: switch quạt và AI đã nạp model; nguồn sensor mô phỏng. Chụp chỉ đọc, không gửi lệnh trong lượt chụp.}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../evidence/dashboard_current_desktop.png}
+\caption{PC dashboard with fan control and gateway AI during a simulated-telemetry test.}
 \end{figure}
-Nhật ký được ghi SQLite và xuất CSV toàn bộ events qua \code{/api/events.csv}. Hiển thị bảng dùng \code{textContent} để dữ liệu không bị thực thi như HTML. API điều khiển kiểm tra Origin cùng Host khi trình duyệt cung cấp; mặc định loopback hạn chế truy cập mạng ngoài. Phiên bản hiện tại chưa có tài khoản người dùng, reverse proxy HTTPS hoặc phân quyền nhiều người, nên không mở trực tiếp cổng này ra Internet.
 
-\section{Trí tuệ nhân tạo trên gateway (T09)}
-\subsection{Thu thập và chuẩn bị dữ liệu}
-\code{ai/train.py} có hai chế độ. Chế độ mặc định sinh 1.500 mẫu bình thường để train; tập test độc lập gồm 800 bình thường, 200 nóng và 200 ẩm cao, tổng 1.200. Bộ sinh dùng seed 2353007. Mẫu bình thường có phân bố quanh 27~°C và 60~\%RH; các tình huống nóng/ẩm được đặt phân bố khác để kiểm tra pipeline. Vì những tình huống này tách khá rõ, accuracy cao không phải bằng chứng về độ khó thực tế.
+\section{Artificial Intelligence}
+\subsection{Data Collection and Preparation}
+The default training workflow generates 1,500 normal samples with seed 2353007. The independent test set contains 800 normal, 200 hot and 200 high-humidity samples. Normal data are centered around 27~°C and 60\%RH. The deliberately separated hot/humid distributions support a controlled pipeline evaluation.
 
-Chế độ CSV yêu cầu cột \code{temperature,humidity,label}, nhãn 0/1 và thứ tự thời gian. 60\% đầu là miền train, chỉ lấy mẫu normal trong phần này; 40\% cuối dành cho test. Cần ít nhất 100 mẫu normal train và 50 mẫu test hữu hạn có đủ hai lớp. Khi thu thập thực tế, phải ghi bối cảnh, phiên/phòng và cách gán nhãn; không tự tạo nhãn bằng đúng luật ngưỡng rồi dùng kết quả để khẳng định AI vượt luật đó.
+The CSV workflow accepts \code{temperature,humidity,label}, with label 0 for normal and 1 for anomalous. It validates column presence, exact binary labels, finite values and accepted numeric ranges. The first 60\% of a time-ordered dataset is the training portion, using only its normal samples; the last 40\% is held out for testing. The workflow requires at least 100 normal training samples and 50 test samples containing both classes. Data ordering and contextual labels are supplied by the dataset author.
 
-Bản cập nhật kiểm tra toàn bộ CSV trước khi chia tập: đủ cột; nhãn đúng 0 hoặc 1, không làm tròn nhãn thập phân; nhiệt độ hữu hạn trong $[-40,85]$ và độ ẩm trong $[0,100]$. Miền này khớp hàng rào dữ liệu gateway, không phải chứng nhận cảm biến. Thứ tự thời gian vẫn do người cung cấp CSV đảm bảo vì định dạng hiện không bắt buộc cột timestamp.
+\subsection{Model Training and Evaluation}
+Isolation Forest uses 100 trees, contamination 0.02 and a fixed random state. The model is trained on normal data without using the test labels to tune its parameters. A negative decision-function score indicates an anomaly \cite{isolation}.
 
-\subsection{Huấn luyện và đánh giá}
-Isolation Forest gồm 100 cây, contamination 0,02, random state cố định và chạy CPU một job. Không có bước chọn hyperparameter dựa trên tập test. Mô hình trả decision score; giá trị âm được đánh dấu anomaly. Tài liệu thư viện mô tả tham số và quy ước score này \cite{isolation}.
-
-Các chỉ số tính trên tập test độc lập là precision, recall, F1 và accuracy. Với lớp bất thường, đặt TP là phát hiện đúng, FP là báo động giả, FN là bỏ sót:
+For the anomalous class, precision, recall and F1 are defined as:
 \[
 P=\frac{TP}{TP+FP},\qquad R=\frac{TP}{TP+FN},\qquad
 F_1=\frac{2PR}{P+R}.
 \]
-Số liệu cụ thể và confusion matrix nằm ở Chương 4; file CSV lưu từng dự đoán để tái kiểm tra. Tách đánh giá AI khỏi đánh giá ngưỡng tránh đồng nhất hai cơ chế.
+\code{ai/evaluate.py} evaluates the stored model against a threshold baseline, new random seeds, distribution shift, unseen cold conditions and rare anomalies. The model is not retrained between these evaluations. Chapter 4 reports the results and inference timings.
 
-Module \code{ai/evaluate.py} nạp model cố định, kiểm tra SHA-256 và so sánh với luật ngưỡng nhiệt độ $\geq32$ hoặc độ ẩm $\geq80$. Luật so sánh từng mẫu không có hysteresis; hysteresis của ứng dụng đã được kiểm tra bằng chuỗi riêng. Đánh giá gồm bộ gốc, năm seed mới cùng phân bố, trường hợp normal dịch phân bố, lạnh chưa có trong tập huấn luyện và bất thường hiếm. Không huấn luyện lại, tìm ngưỡng hoặc đổi contamination sau khi xem kết quả. Nhãn do kịch bản sinh dữ liệu quy định, không phải số đo thực. Decision score không phải xác suất tin cậy; không đổi score thành phần trăm chính xác.
+\subsection{Model Deployment}
+The gateway loads \code{ai/model.joblib} once at startup. Every accepted sample receives \code{ai_available}, \code{anomaly_score}, \code{anomaly} and \code{inference_ms}. If no model is loaded, availability is false instead of reporting a fabricated normal classification.
 
-\subsection{Triển khai mô hình}
-Model được xuất \code{ai/model.joblib} và nạp một lần khi gateway khởi động. Mỗi mẫu hợp lệ được bổ sung \code{anomaly_score}, \code{anomaly}, \code{inference_ms} và \code{ai_available}. Nếu chưa có model, giao diện hiển thị chưa có model; không gán nhãn ``bình thường'' giả. Model đặt trên PC, không đưa lên ESP32 nên không đăng ký TinyML.
+Inference uses the PC CPU. The result is displayed locally and published to CoreIOT together with the reading. The AI score is a decision value, not an anomaly probability, and does not directly actuate the fan.
 
-Khi thay dữ liệu hoặc phiên bản scikit-learn, nên train lại và khởi động lại gateway. Chỉ nạp model do nhóm tự tạo hoặc từ nguồn tin cậy. Bản model sinh phục vụ demo có thể khác rõ dữ liệu phòng học thật, vì vậy cần một giai đoạn thu dữ liệu trước khi dùng score làm cơ sở vận hành.
+\section{CoreIOT Platform}
+\subsection{Device Profile, Template and Dashboard (T11)}
+The application uses \url{https://app.coreiot.io/home}, with \code{smartroom-pc-gateway} configured as a gateway and \code{room-node-01} as its child. The dashboard alias resolves to the child. Its temperature/humidity charts use raw samples without aggregation and a one-hour display window.
 
-\section{Nền tảng CoreIOT}
-\subsection{Device Profile, template và dashboard (T11)}
-Nhóm sử dụng cổng web \url{https://app.coreiot.io/home}. Các ảnh và cấu hình thực đã được lưu trong \code{evidence/coreiot/}. Export \code{smartroom_co3037.json} có bốn widget: Temperature, Humidity, bảng Alarms và Single Switch Fan. Alias cảm biến tìm \code{room-node-01}; switch chọn cùng hệ thống thiết bị và lấy time-series \code{fan}. API local trước đó ghi nguồn \code{simulation}, RPC ID applied và outbox bằng 0. MQTT dùng \code{app.coreiot.io:1883} theo tài liệu CoreIOT \cite{coreiotconnect}.
+The dashboard is adapted from the ThingsBoard Thermostats template \cite{tbtemplate}. Template source, version and Apache-2.0 attribution are recorded in \code{coreiot/templates/PROVENANCE.json}. The application changes the device alias, labels, layout and control configuration, and adds the AI cards.
 
-\begin{figure}[H]\centering
-\includegraphics[width=\textwidth,height=.58\textheight,keepaspectratio]{../evidence/coreiot/SmartRoom_Dashboard.png}
-\caption{Ảnh CoreIOT gốc lưu ngày 18/11: hai biểu đồ, Single Switch Fan và alarm; chưa có các thẻ AI bổ sung ngày 26/11. Nguồn cảm biến mô phỏng.}
-\label{fig:coreiot-dashboard}
-\end{figure}
-
-\code{coreiot/smartroom_dashboard.json} giữ hai time-series widget và alarm table từ template Thermostats chính thức. File nguồn, commit SHA, SHA-256 và giấy phép Apache-2.0 được lưu trong \code{coreiot/templates/}. Dự án thay alias thành \code{room-node-01}, bố cục và nhãn; bỏ map và form quản trị không phục vụ đề tài. Phần giao diện widget kế thừa không được trình bày như mã hoàn toàn do nhóm viết.
-
-Ảnh và export gốc xác nhận trục Humidity dùng đơn vị \%. Bản ngày 18/11 còn AVG mỗi 30 giây; bản mới \code{smartroom_dashboard_20261126.json} đã xác nhận cả hai biểu đồ dùng aggregation NONE, cửa sổ riêng 1 giờ. Các đỉnh ngắn được hiển thị bằng dữ liệu gốc; RuleChain vẫn xét telemetry đầu vào. Hai bản export được giữ riêng theo ngày, không sửa cấu hình cũ để giả như thay đổi đã có trước đó.
-
-Bản \code{coreiot/smartroom_dashboard_rpc.json} trước đây được dùng khởi tạo hai RPC Button đặt method \code{setFan}, params boolean true/false và target alias sensor. Lệnh dùng two-way, timeout 10 giây; người dùng đã xác nhận vận hành và gateway ghi trạng thái applied cho các RPC ID. File này được giữ làm cấu hình ban đầu và fixture kiểm thử, không yêu cầu import lại khi đã có dashboard đang dùng.
-
-Export xác nhận widget \code{system.single_switch} có Initial state=GET\_TIME\_SERIES, key \code{fan}; On/Off đều EXECUTE\_RPC, method \code{setFan}, tham số boolean true/false. Không có lời gọi getFan ở bước lấy trạng thái. Người dùng xác nhận RPC chạy và API local có command applied; chưa dùng ảnh động tác gạt thay cho phản hồi node. Người dùng sửa thủ công nên công cụ REST/DPAPI chỉ là tùy chọn. Dashboard export không chứa runtime ID; URL đang dùng cần đối chiếu riêng, không suy ra từ tiêu đề.
-
-\subsubsection{Các thẻ AI bổ sung ngày 26/11/2026}
-Sau khi đánh giá AI và sửa đồng bộ switch, nhóm bổ sung các thẻ quan sát trực tiếp kết quả phân tích trên CoreIOT. Người dùng cung cấp ảnh và xác nhận hoàn tất cấu hình trong trao đổi. Tất cả đọc child \code{room-node-01}; Status widget lấy trạng thái bằng \emph{Get time series}, không gọi RPC để lấy trạng thái model. Các tiêu đề dùng tiếng Anh để thống nhất giao diện.
-
+The Fan widget reads time-series \code{fan} as its initial state and sends two-way \code{setFan} RPC with Boolean true/false. The RPC path uses the gateway and waits for the device ACK. The AI indicators use time-series data rather than model-state RPC calls.
 \begin{longtable}{|P{3.3cm}|P{3.6cm}|P{7cm}|}
-\caption{Các thẻ trên dashboard sau khi bổ sung AI}\label{tab:coreiot-ai-cards}\\
-\hline Tiêu đề & Widget / key & Ý nghĩa hiển thị \\ \hline
+\caption{CoreIOT dashboard cards}\label{tab:coreiot-ai-cards}\\
+\hline Title & Data key / widget & Display meaning \\ \hline
 \endfirsthead
-\hline Tiêu đề & Widget / key & Ý nghĩa hiển thị \\ \hline
+\hline Title & Data key / widget & Display meaning \\ \hline
 \endhead
-AI Availability & Status widget; \code{ai_available} & True: MODEL READY; false: MODEL UNAVAILABLE. Xác nhận model đã nạp, không phải độ chính xác của AI. \\ \hline
-Anomaly Score & Value card; \code{anomaly_score} & Score 4 chữ số thập phân, không có đơn vị; giá trị âm được model đánh dấu bất thường. \\ \hline
-Anomaly Detection & Status widget; \code{anomaly} & Cờ true: ANOMALY, nền đỏ; false: NORMAL, nền xanh. Export dùng điều kiện On khi kết quả bằng false. \\ \hline
-Inference Time & Value card; \code{inference_ms} & Thời gian suy luận trên PC, đơn vị ms; không phải độ trễ sensor--cloud. \\ \hline
-Data Source & Value card; \code{data_source} & Hiện simulation để nhận biết dữ liệu sinh; hardware chỉ khi thật sự nhận USB từ node. \\ \hline
-Fan & Single Switch; \code{fan} & Đọc trạng thái fan và gửi \code{setFan} boolean; đồng bộ hai chiều đã kiểm tra với node mô phỏng. \\ \hline
+AI Availability & ai\_available; status & MODEL READY when the gateway model is loaded. \\ \hline
+Anomaly Score & anomaly\_score; value & Four decimal places; a negative score is anomalous. \\ \hline
+Anomaly Detection & anomaly; status & ANOMALY for true; NORMAL for false. \\ \hline
+Inference Time & inference\_ms; value & CPU inference duration in milliseconds. \\ \hline
+Data Source & data\_source; value & hardware or simulation. \\ \hline
+Fan & fan; switch & Confirmed state and setFan control. \\ \hline
 \end{longtable}
 
-Ảnh mới đã lưu hiển thị MODEL READY, score 0,2435, NORMAL, inference 6~ms và nguồn simulation; score không âm khớp với trạng thái NORMAL. Hai biểu đồ hiển thị nhiệt độ khoảng 26,1--35,9~°C và độ ẩm 56--64\% trong cửa sổ đang xem; bảng Alarms có các bản ghi SmartRoom Environment đã clear. Biểu tượng score đã đổi từ tam giác cảnh báo đỏ cố định sang biểu tượng thông tin xanh để tránh làm người xem hiểu nhầm mọi score đều là cảnh báo. Đây là một quan sát giao diện, không phải benchmark hoặc phép đo lặp. Người dùng xác nhận đã sửa On/Off; ảnh lưu trực tiếp thể hiện trạng thái normal, chưa là minh chứng riêng cho mọi lần chuyển trạng thái.
-
-Nội dung quan sát, kích thước và SHA-256 ảnh/export mới được ghi tại \code{evidence/coreiot/dashboard_ai_user_check.json}. Hình \ref{fig:coreiot-dashboard} giữ ảnh gốc ngày 18/11; ảnh và JSON ngày 26/11 được lưu riêng. Export mới có 9 widget: 2 biểu đồ, bảng Alarms, Fan, 3 Value card và 2 Status widget. Kiểm tra tĩnh đạt 15/15 điều kiện, gồm layout hợp lệ, hai biểu đồ NONE, các key AI và RPC boolean; kết quả ở \code{evidence/coreiot_dashboard_ai_check.json}.
-
-Riêng Anomaly Detection, \code{compareToValue=false} làm cờ anomaly=false chọn bộ On với chữ Normal/nền xanh; anomaly=true chọn bộ Off với chữ Anomaly/nền đỏ. Đây là ánh xạ hợp lệ đã được đối chiếu trên JSON, không đổi ý nghĩa cờ AI. AI Availability dùng \code{compareToValue=true}, On là Model ready và Off là Model Unavailable. Ba Value card có type latest, lần lượt đọc score, inference và nguồn dữ liệu; score dùng 4 chữ số thập phân, inference có đơn vị ms và 2 chữ số. Giá trị trên thẻ là telemetry gần nhất: khi đánh giá hoạt động cần kiểm tra thời gian cập nhật, không chỉ nhìn chữ MODEL READY.
-
-\IfFileExists{../evidence/coreiot/SmartRoom_Dashboard_20261126.png}{%
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,height=.68\textheight,keepaspectratio]{../evidence/coreiot/SmartRoom_Dashboard_20261126.png}
-\caption{Dashboard CoreIOT bổ sung các thẻ AI; ảnh người dùng lưu ngày 26/11, nguồn dữ liệu mô phỏng.}
+\includegraphics[width=\textwidth,height=.56\textheight,keepaspectratio]{../evidence/coreiot/SmartRoom_Dashboard.png}
+\caption{Initial CoreIOT dashboard with charts, alarms and fan control, using simulated telemetry.}
+\label{fig:coreiot-dashboard}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{../evidence/coreiot/SmartRoom_Dashboard_20261126.png}
+\caption{CoreIOT dashboard with the additional AI cards during the simulated-telemetry evaluation.}
 \label{fig:coreiot-dashboard-updated}
 \end{figure}
-}{%
-Ảnh mới đã được xem trong trao đổi nhưng chưa có file gốc tại đường dẫn minh chứng khi dựng PDF. Nhóm cần lưu \code{evidence/coreiot/SmartRoom_Dashboard_20261126.png} để ảnh được tự động nhúng ở lần dựng tiếp theo; bảng cấu hình và quan sát ở trên được giữ rõ nguồn.
-}
-
+The nine-widget configuration contains two charts, one alarm table, a Fan switch, three value cards and two status widgets. The Anomaly Detection indicator selects NORMAL when \code{anomaly=false}; the alert state selects ANOMALY. AI Availability selects MODEL READY when \code{ai_available=true}.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../evidence/hardware/video_cloud_0320.jpg}
-\caption{Dashboard CoreIOT của lượt demo mới: Data Source hardware, biểu đồ và thẻ AI; khung hình 03:20.}
+\caption{CoreIOT dashboard receiving hardware telemetry, at 03:20 in the demonstration.}
 \label{fig:cloud-hardware}
 \end{figure}
 
-\subsection{RuleChain và notification (T12, T13)}
-RuleChain mới tên \code{SmartRoom alarms}, không đặt làm root toàn tài khoản. Nhánh Post telemetry được lưu timeseries rồi lọc điều kiện nhiệt độ $\geq32$~°C hoặc độ ẩm $\geq80$~\%RH hoặc anomaly=true. Nhánh True tạo alarm type \code{SmartRoom Environment}, mức MAJOR. Nhánh False kiểm tra điều kiện phục hồi: nhiệt độ $\leq30$, độ ẩm $\leq75$ và không anomaly; chỉ khi đạt mới clear. Vùng giữa giữ alarm hiện tại.
+\subsection{RuleChain (T12) and Notification Alerts (T13)}
+The Root Rule Chain routes child telemetry through a device-name filter to \code{SmartRoom alarms}. Other devices retain their existing storage path, while RPC requests keep the RPC forwarding branch.
 
-Export \code{root_rule_chain.json} xác nhận Post telemetry đi qua bộ lọc \code{metadata.deviceName === "room-node-01"}; True gọi SmartRoom alarms, False lưu timeseries cho các thiết bị khác. Nhánh RPC Request to Device vẫn tới RPC Call Request. Không còn đường lưu telemetry trực tiếp trùng lặp cho SmartRoom ở Root.
-
+The SmartRoom chain saves time-series data and evaluates the creation condition: temperature $\geq32$~°C, humidity $\geq80$\% or \code{anomaly=true}. The true branch creates \code{SmartRoom Environment} with MAJOR severity. The recovery branch clears the same alarm type only when temperature $\leq30$~°C, humidity $\leq75$\% and anomaly is false. Intermediate values preserve the alarm state.
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,height=.36\textheight,keepaspectratio]{../evidence/coreiot/Rule_chains_root.png}
-\caption{Root Rule Chain đã cấu hình trên tài khoản: lọc riêng SmartRoom và giữ đường RPC.}
+\includegraphics[width=\textwidth,height=.35\textheight,keepaspectratio]{../evidence/coreiot/Rule_chains_root.png}
+\caption{Root Rule Chain with SmartRoom routing and the RPC path.}
 \label{fig:coreiot-root}
 \end{figure}
-
-Export \code{smartroom_alarms.json} xác nhận chuỗi Telemetry only $\rightarrow$ Save timeseries $\rightarrow$ High or anomaly; nhánh True tạo alarm, nhánh False kiểm tra điều kiện phục hồi trước khi clear. Hai action dùng cùng alarm type \code{SmartRoom Environment}; severity tạo là MAJOR.
-
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,height=.34\textheight,keepaspectratio]{../evidence/coreiot/Rule_chains_SmartRoom_alarms.png}
-\caption{SmartRoom alarms thực: tạo alarm và clear với điều kiện phục hồi có hysteresis.}
+\includegraphics[width=\textwidth,height=.35\textheight,keepaspectratio]{../evidence/coreiot/Rule_chains_SmartRoom_alarms.png}
+\caption{Alarm creation and recovery branches of SmartRoom alarms.}
 \label{fig:coreiot-alarms}
 \end{figure}
-
-Ảnh dashboard ghi các alarm Major của \code{room-node-01} đã chuyển Cleared Unacknowledged. Ảnh Notification hiển thị cả New alarm và Alarm cleared qua nhiều đợt dữ liệu mô phỏng, xác nhận tạo, phục hồi và gửi Web notification.
-
+Web notifications for alarm creation and clearing were received during the simulated-telemetry tests. They are distinct from the alarm table's active/cleared records. The project uses the account's notification configuration and does not implement an email/SMTP service.
 \begin{figure}[H]\centering
-\includegraphics[width=.48\textwidth,height=.63\textheight,keepaspectratio]{../evidence/coreiot/Notification.png}
-\caption{Thông báo Web đã nhận cho cả tạo và clear SmartRoom Environment trên CoreIOT.}
+\includegraphics[width=.48\textwidth,height=.60\textheight,keepaspectratio]{../evidence/coreiot/Notification.png}
+\caption{Received Web notifications for alarm creation and clearing in the simulated-telemetry tests.}
 \label{fig:coreiot-notifications}
 \end{figure}
-
-Thông báo đã có trên tài khoản nên không tạo thêm rule trùng lặp. Chưa có export recipient/template/notification rule nên không khẳng định nhóm tự viết các cấu hình đó. Chưa kiểm chứng email/SMTP. Ảnh gốc và ba JSON export được giữ nguyên; SHA-256 và kết quả kiểm tra nằm ở \code{evidence/coreiot_export_check.json}. Không suy ra độ trễ định lượng từ nhãn thời gian tương đối trên ảnh.
-
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../evidence/hardware/video_rulechain_0413.jpg}
-\caption{Đồ thị SmartRoom alarms trong video cuối tại 04:13. Đồ thị không tự chứng minh một thông báo mới đã được nhận.}
+\caption{SmartRoom alarm RuleChain shown at 04:13 in the demonstration.}
 \end{figure}
 
-\subsection{Cập nhật OTA (T14)}
-Không triển khai. Dự án nạp firmware qua USB bằng PlatformIO; không có phép đo thời gian OTA hoặc phiên bản trước/sau để nhận điểm T14.
+\subsection{OTA Firmware Update (T14)}
+OTA is not implemented. PlatformIO uploads the firmware through USB.
 
-\section{Tính năng nâng cao (N06)}
-Dashboard riêng không chỉ hiển thị: nó phát hiện chuyển trạng thái threshold/AI, lưu journal bền với thiết bị và timestamp, cho xem lịch sử, xuất CSV và theo dõi lệnh. Sự kiện chỉ ghi khi trạng thái đổi; nhiệt độ lắc quanh 31~°C sau alarm 32~°C không sinh chuỗi cảnh báo/xóa liên tục. Các hành vi này được kiểm thử tự động và quay/chụp trên trình duyệt với node mô phỏng.
+\section{Advanced Features}
+The custom dashboard implements N06 through threshold/AI transition detection, a persistent event journal, command records and CSV export. Events are logged when state changes rather than for every sample. The journal supports review of raised/cleared conditions and applied/failed commands.
 
-N01--N05 và N07 không triển khai. Việc dùng AI để trợ giúp viết code không có nghĩa sản phẩm chứa trợ lý LLM N01. Giao diện responsive được kiểm tra ở chiều rộng 390 px nhưng không gọi là ứng dụng mobile N05.
+The project does not implement N01--N05 or N07. LCD1602 is a character display rather than an LVGL interface, and browser access is not a custom native mobile application.

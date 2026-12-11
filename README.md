@@ -22,7 +22,7 @@ Máy tính có dashboard riêng tại `http://127.0.0.1:8080`; YoloUNO có web s
 - Cập nhật 26/11: switch web ↔ CoreIOT đã đồng bộ hai chiều sau khi sửa phạm vi chống lặp RPC theo phiên MQTT. Người dùng thử dừng/chạy lại gateway: lệnh báo error khi dừng, đồng bộ lại khi chạy. Xem `evidence/fan_sync_live_check.json` và `evidence/gateway_recovery_user_check.json`.
 - Đánh giá AI mở rộng dùng model cố định: bộ gốc, 5 seed mới (6.000 mẫu), normal dịch phân bố, lạnh khác train và bất thường hiếm. Luật ngưỡng tốt hơn AI trên bộ nóng/ẩm; AI có FPR 20,1% khi normal dịch phân bố và precision 59,70% ở tập bất thường hiếm. Đây là kết quả dữ liệu sinh, chưa phải hiệu quả thực địa. Xem `evidence/ai_evaluation.json` và Chương 4 của báo cáo.
 - Đã kiểm tra ảnh/JSON dashboard mới ngày 26/11: 9 widget, hai biểu đồ aggregation NONE, các thẻ AI và switch đúng. `evidence/coreiot_dashboard_ai_check.json` có 15/15 kiểm tra cấu hình đạt. Bốn ảnh và ba JSON gốc ngày 18/11 vẫn được bảo toàn riêng.
-- PDF cập nhật ngày 11/12, CO3037, CC01, công việc 50/50, bảng kẻ kín từng ô. Bản chốt có video 5:15, link Drive, ảnh trích mạch/web/cloud/RuleChain và log hardware; giữ rõ giới hạn về benchmark lặp, hiệu chuẩn và thử dài hạn.
+- Báo cáo tiếng Anh theo cấu trúc template DOCX, chữ đen trên nền trắng, CO3037, CC01, phân công 50/50 và bảng kẻ kín từng ô. PDF có link GitHub, video Drive 5:15, dashboard và ảnh mạch/web/cloud/RuleChain; ngày nộp chỉ xuất hiện ở trang bìa.
 
 ## Chạy thử nhanh trên Windows
 

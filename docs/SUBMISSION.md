@@ -8,7 +8,7 @@
 | Mã nguồn GitHub và README | https://github.com/Funacius/smartroom-iot-co3037 — hiện công khai |
 | Video demo | [Thư mục Google Drive do nhóm cung cấp](https://drive.google.com/drive/folders/11nHd8mIG45gyFEw2oHpNTnxqlzwuu4ep?usp=sharing), file cuối `Demo_video_2353086_2353007.mp4`, 5 phút 15 giây |
 
-Nộp PDF và dán hai liên kết GitHub/video vào đúng ô LMS; nếu LMS chỉ có một ô văn bản, ghi rõ tên từng liên kết. Link video cũng đã nằm trong trang thông tin nộp bài của PDF. Đề không yêu cầu nộp DOCX thay PDF hoặc ZIP mã nguồn thay GitHub; làm thêm nếu ô nộp LMS có hướng dẫn riêng.
+Với ô submission chỉ nhận file, tải lên báo cáo PDF. Trang Submission Information trong PDF đã chứa các liên kết GitHub, video Drive và dashboard. Báo cáo được trình bày bằng tiếng Anh, chữ đen trên nền trắng, theo cấu trúc template DOCX; ngày nộp nằm ở trang bìa.
 
 ## Kiểm tra cuối
 

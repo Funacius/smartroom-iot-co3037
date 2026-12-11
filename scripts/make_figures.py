@@ -12,24 +12,24 @@ OUT = ROOT / "report/figures"
 OUT.mkdir(parents=True, exist_ok=True)
 
 
-def box(ax, x, y, w, h, text, color="#e4efe8"):
+def box(ax, x, y, w, h, text, color="white"):
     patch = FancyBboxPatch(
         (x, y),
         w,
         h,
         boxstyle="round,pad=0.02,rounding_size=0.08",
         facecolor=color,
-        edgecolor="#34614c",
+        edgecolor="black",
         linewidth=1.4,
     )
     ax.add_patch(patch)
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=10, color="#153e2b")
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=10, color="black")
 
 
 def arrow(ax, start, end, label="", bi=True):
     ax.add_patch(
         FancyArrowPatch(
-            start, end, arrowstyle="<->" if bi else "->", mutation_scale=14, color="#366a51", linewidth=1.5
+            start, end, arrowstyle="<->" if bi else "->", mutation_scale=14, color="black", linewidth=1.5
         )
     )
     ax.text(
@@ -38,7 +38,7 @@ def arrow(ax, start, end, label="", bi=True):
         label,
         ha="center",
         fontsize=9,
-        color="#355249",
+        color="black",
     )
 
 
@@ -50,8 +50,8 @@ box(ax, 4.6, 3.6, 2.9, 1.5, "PC gateway\nPython + SQLite\nIsolation Forest")
 box(ax, 9, 3.6, 2.8, 1.5, "CoreIOT\nGateway + child\nDashboard / alarms")
 arrow(ax, (3.15, 4.35), (4.55, 4.35), "USB JSONL")
 arrow(ax, (7.55, 4.35), (8.95, 4.35), "MQTT 1883")
-box(ax, 0.2, 0.8, 2.9, 1.2, "Browser on node AP\n192.168.4.1", "#f0f3e4")
-box(ax, 4.6, 0.8, 2.9, 1.2, "PC dashboard\n127.0.0.1:8081 (cloud)", "#f0f3e4")
+box(ax, 0.2, 0.8, 2.9, 1.2, "Browser on node AP\n192.168.4.1", "white")
+box(ax, 4.6, 0.8, 2.9, 1.2, "PC dashboard\n127.0.0.1:8081 (cloud)", "white")
 arrow(ax, (1.65, 2.05), (1.65, 3.55), "HTTP")
 arrow(ax, (6.05, 2.05), (6.05, 3.55), "HTTP")
 ax.text(
@@ -110,7 +110,7 @@ ax.text(
     "Connection diagram of the tested kit ports; not an electrical schematic.\nPhysical assembly is shown in the demo video. Fan motor is driven by its module.",
     ha="center",
     fontsize=10,
-    color="#8c5221",
+    color="black",
 )
 fig.tight_layout()
 fig.savefig(OUT / "wiring_proposed.png", dpi=200)

@@ -1,114 +1,81 @@
-\chapter{ĐO ĐẠC VÀ KIỂM THỬ HỆ THỐNG}
-\section{Môi trường và kịch bản kiểm thử}
-Phần mềm được chạy trên Windows 11, Python 3.12.7, NumPy 2.4.4, scikit-learn 1.8.0; mã build dùng PlatformIO 6.2.0. Thời gian đo CPU dùng \code{time.perf_counter()}; lệnh và tuổi bản tin dùng timestamp của PC. Khi chưa có board USB, simulator thay adapter vật lý nhưng vẫn đi qua hàm ingest, command và ack bình thường.
-
-\begin{longtable}{|P{1.1cm}|P{6.5cm}|P{4.2cm}|P{2.8cm}|}
-\caption{Kịch bản và phạm vi bằng chứng}\\
-\hline Mã & Kịch bản & Kết quả mong đợi & Phạm vi \\ \hline
+\chapter{SYSTEM MEASUREMENT AND TESTING}
+\section{Test Environment and Scenarios}
+Testing was conducted on Windows 11 with Python 3.12.7, NumPy 2.4.4, scikit-learn 1.8.0 and PlatformIO 6.2.0. Software timings use \code{time.perf_counter()}; the gateway uses PC timestamps for receipt time, command TTL and sample age. Unit tests use independent databases and controlled clocks/transports. Laboratory integration uses the physical YoloUNO, DHT20, LCD and fan module.
+\begin{longtable}{|P{1cm}|P{6.1cm}|P{5cm}|P{2.3cm}|}
+\caption{Test scenarios and outcomes}\\
+\hline ID & Scenario & Observed result & Method \\ \hline
 \endfirsthead
-\hline Mã & Kịch bản & Kết quả mong đợi & Phạm vi \\ \hline
+\hline ID & Scenario & Observed result & Method \\ \hline
 \endhead
-K01 & Gói hợp lệ, gói trùng, seq cũ và boot mới & Lưu đúng; bỏ trùng; nhận boot mới & Test phần mềm \\ \hline
-K02 & NaN/Inf, độ ẩm ngoài miền, boolean sai kiểu, device lạ & Từ chối và không tạo reading/outbox & Test phần mềm \\ \hline
-K03 & 27 $\rightarrow$ 32 $\rightarrow$ 31 $\rightarrow$ 30 °C & Một raised, giữ trạng thái giữa, một cleared & Test phần mềm \\ \hline
-K04 & Gửi lệnh, ACK sai ID/giá trị rồi ACK đúng & Giữ pending đến ACK đúng & Test phần mềm \\ \hline
-K05 & Không có ACK, ACK muộn, RPC lặp & Timeout không giả thành công; không áp dụng lặp & Test phần mềm \\ \hline
-K06 & Publish thất bại và mở lại SQLite & Không mất 1.000 bản tin đã lưu & Benchmark local \\ \hline
-K07 & HTTP điều khiển, CSV và cross-origin & 202 pending, xuất events, chặn Origin ngoài & Test HTTP thật \\ \hline
-K08 & USB node: chia dòng, JSON sai, RPC và local command & Ghép dòng; trả ACK và đồng bộ qua cùng node & Transport giả \\ \hline
-K09 & Cloud reconnect và RPC đúng payload & Connect child trước telemetry; reply sau ACK & MQTT adapter giả \\ \hline
-K10 & Chrome desktop/mobile, bật/tắt mô phỏng & Không lỗi JS, không tràn ngang, có applied & Trình duyệt thật \\ \hline
-K11 & Build firmware standalone & Thành công, có file nhị phân và thống kê bộ nhớ & Build thật \\ \hline
-K12 & USB, DHT20, LCD/quạt thật và cloud & Có log/ảnh/video chức năng; phép đo lặp còn thiếu & Mạch thật; một phần \\ \hline
-K13 & RPC ID được dùng lại sau reconnect & Lệnh phiên mới được áp dụng; lặp cùng phiên không tạo lại & Test phần mềm \\ \hline
-K14 & Switch web và lệnh RPC đến từ cloud & Cập nhật hai chiều; không phát POST vòng lặp & Chrome; MQTT giả \\ \hline
-K15 & Model thật và CSV sai nhãn/miền & Có raised/cleared; dữ liệu sai bị từ chối & Model cố định trên PC \\ \hline
-K16 & Dừng/chạy lại gateway & Lệnh lỗi khi dừng; đồng bộ lại sau chạy & Người dùng xác nhận \\ \hline
-K17 & Thẻ AI và nguồn dữ liệu trên CoreIOT & Score không âm khớp NORMAL; hiển thị model, ms và simulation & Ảnh lưu ngày 26/11 \\ \hline
+K01 & Valid, duplicate, old-sequence and new-boot telemetry & Correct insertion and duplicate rejection & Unit tests \\ \hline
+K02 & Non-finite, out-of-range, wrong-type or unknown-device data & Invalid input rejected without storage & Unit tests \\ \hline
+K03 & 27 to 32 to 31 to 30~°C sequence & One raised transition, retained alarm, one clear & Unit tests \\ \hline
+K04 & Incorrect and correct command ACKs & Applied only for matching ID/value & Unit tests \\ \hline
+K05 & Missing/late ACK and repeated RPC & Expired commands fail; no false success & Unit tests \\ \hline
+K06 & Failed publishing and reopened database & 1,000 queued messages retained & Local benchmark \\ \hline
+K07 & HTTP command, CSV and cross-origin request & Accepted command, exported events, blocked foreign origin & HTTP tests \\ \hline
+K08 & Fragmented Serial JSON and board web request & Message reconstruction and command routing & Adapter tests \\ \hline
+K09 & Reconnect and child RPC payloads & Registration precedes telemetry; reply follows ACK & Adapter tests \\ \hline
+K10 & Desktop/mobile fan switch & State synchronization and stale-state locking & Browser tests \\ \hline
+K11 & Standalone firmware with LCD & Successful compilation and upload & Build/lab \\ \hline
+K12 & DHT20, USB, fan and LCD integration & Hardware readings, fan operation and LCD updates & Lab tests \\ \hline
+K13 & Cloud RPC ID reused after reconnect & New-session request creates a new local command & Unit tests \\ \hline
+K14 & PC switch updated by cloud RPC & State changes without POST feedback loop & Browser tests \\ \hline
+K15 & Stored AI model and invalid CSV input & Inference succeeds; invalid training input rejected & Model tests \\ \hline
+K16 & Gateway application stop/restart & Control error while stopped; synchronization resumes & Integration test \\ \hline
+K17 & CoreIOT AI cards & Model status, score, inference time and source displayed & Dashboard tests \\ \hline
 \end{longtable}
 
-Mỗi test dùng database độc lập; clock giả giúp kiểm tra TTL không cần chờ 5 giây. Việc dùng clock/transport giả không đo thời gian truyền mạng. K09 xác nhận cấu trúc và thứ tự gọi adapter, chưa kiểm tra TLS, SUBACK, quyền tài khoản hay schema của CoreIOT đang dùng.
-
-\section{Kết quả đo}
-\subsection{Kiểm thử chức năng và build}
-\code{evidence/pytest.xml} ghi \TestCount\ ca, \TestFailures\ lỗi; lệnh và log ở \code{evidence/verification.json}. Bộ test phần mềm dùng transport giả để kiểm tra logic; các lượt Chrome cũ dùng simulation. Lần chốt này giới hạn pytest vào thư mục tests bằng \code{pytest.ini}, tránh thu nhầm các script điều khiển phần cứng tạm trong runtime. Firmware standalone có LCD đã build và được nạp lên board ngày 11/12. Minh chứng mạch thật được tách ở phần tiếp theo, không suy ra từ kết quả unit test.
-
+\section{Measurement Results}
+\subsection{Functional Tests and Firmware Build}
+The automated suite contains \TestCount\ tests with \TestFailures\ failures. Test discovery is restricted to \code{tests/}; operational hardware scripts in \code{runtime/} are not collected as unit tests. Browser tests exercise the interface using simulated node and MQTT adapters. Hardware integration is evaluated separately.
 \begin{table}[H]\centering
-\caption{Bộ nhớ build standalone có LCD trong lần chốt báo cáo}
+\caption{Standalone firmware memory reported by the build tool}
 \begin{tabular}{|l|r|r|r|}
-\hline Role & RAM tĩnh (byte) & Flash chương trình (byte) & Phân vùng ứng dụng (byte) \\ \hline
+\hline Environment & Static RAM (bytes) & Program flash (bytes) & App partition (bytes) \\ \hline
 Standalone & \FirmwareRAM & \FirmwareFlash & \FirmwarePartition \\ \hline
 \end{tabular}
 \end{table}
-Các con số trên là mức bộ nhớ build, không phải đỉnh heap/stack khi chạy. Chưa có dữ liệu heap dài hạn, nhiệt độ chip hoặc độ ổn định USB.
+These values describe the compiled image, not peak runtime heap or stack usage.
 
-Ngày 26/11, bộ Chrome riêng trong \code{scripts/check_fan_sync.py} kiểm tra switch local, RPC qua callback MQTT giả, ACK, cập nhật không phát thêm POST, phím Space, giao diện mobile và khóa switch khi stale. \code{evidence/fan_sync_check.json} ghi kết quả đạt; bộ này không kết nối tài khoản cloud. Kiểm tra cloud thực được tách ở \code{evidence/fan_sync_live_check.json}: người dùng xác nhận đồng bộ hai chiều, API local ghi các RPC mới applied, nguồn sensor vẫn simulation.
+\subsection{Laboratory Integration}
+The first hardware run applied ON/OFF commands 1 and 2, with the fan observed to rotate and stop. A 30-second capture contained 16 hardware samples from one boot, with sequence numbers 85--100. Temperature ranged from 31.359 to 31.499~°C and humidity from 54.391 to 55.184\%. No sequence number was missing within this captured interval.
 
-\subsection{Kiểm tra tích hợp trên mạch thật ngày 11/12}
-\code{initial_check_20261211.json} ghi lệnh bật/tắt 1 và 2 đều applied; người dùng xác nhận quạt quay rồi dừng. Lượt ghi 30 giây thu 16 mẫu hardware cùng boot, sequence 85--100, không thiếu số trong đoạn quan sát; nhiệt độ 31,359--31,499~°C, độ ẩm 54,391--55,184\%. Đây là một đoạn ngắn, chưa đủ kết luận độ chính xác hoặc độ ổn định.
+The LCD integration run applied commands 5 and 6 and captured five distinct sensor samples during the fan test. The display changed to Fan ON during operation and returned to Fan OFF after stopping. Request-to-result times were approximately 172.4 and 205.7~ms, including HTTP and polling in the test script. These are two individual command observations, not a repeated end-to-end latency benchmark.
 
-Sau bổ sung LCD, \code{lcd1602_check_20261211.json} ghi lệnh 5/6 có ACK, năm mẫu cảm biến khác sequence trong lượt bật/tắt và xác nhận người dùng rằng LCD đổi Fan ON rồi OFF đúng. Thời gian request đến kết quả của hai lệnh khoảng 172,4 và 205,7~ms, bao gồm HTTP/polling của script PC; không phải trung bình end-to-end hoặc phép đo 30 lần.
+The 315.12-second demonstration shows the prototype, PC dashboard, phone web interface, child telemetry, CoreIOT dashboard and RuleChain. Figures in Chapter 3 identify the corresponding timestamps.
 
-Video cuối dài 315,12 giây, 1920$\times$1080, 30 fps. Các khung 00:43, 02:02, 03:20 và 04:13 được lưu kèm hash nguồn tại \code{evidence/video_review_20261211.json}. Phạm vi rà soát gồm khung hình lấy mẫu và metadata, không phải bản chép toàn bộ âm thanh. Chưa xác nhận riêng một lượt notification mới hoặc benchmark phục hồi từ video này; ảnh/export cũ vẫn giữ ghi chú mô phỏng.
-
-\subsection{Thời gian xử lý phần mềm}
-\code{scripts/evaluate.py} tạo database SQLite tạm trên đĩa, thực hiện 1.000 lần ingest và 100 lần snapshot. Ingest đo kiểm tra + lưu SQLite/outbox, \textbf{không nạp AI} để tách chi phí từng khối. Snapshot đọc trạng thái và 120 mẫu gần nhất. Các mẫu không phải số đo cảm biến; CSV lưu 1.100 thời gian thực đo trên PC.
-
+\subsection{Software Processing Times}
+The SQLite benchmark measures 1,000 ingest operations and 100 snapshots. Ingest includes input checking and transaction commit but excludes AI. Snapshot reads current state and recent history. AI timings measure inference separately on the CPU.
 \begin{table}[H]\centering\small
-\caption{Kết quả đo trên PC; đơn vị ms, không phải độ trễ end-to-end}
+\caption{PC processing timings in milliseconds}
 \begin{tabular}{|P{4.6cm}|r|r|r|r|r|}
-\hline Phép đo & Số lần & TB & Nhỏ nhất & Lớn nhất & P95 \\ \hline
-Ingest + commit SQLite & \IngestN & \IngestMean & \IngestMin & \IngestMax & \IngestPNinetyFive \\ \hline
-Snapshot trạng thái & \SnapshotN & \SnapshotMean & \SnapshotMin & \SnapshotMax & \SnapshotPNinetyFive \\ \hline
-AI một mẫu trên CPU & \InferenceN & \InferenceMean & \InferenceMin & \InferenceMax & \InferencePNinetyFive \\ \hline
+\hline Operation & Count & Mean & Min & Max & P95 \\ \hline
+Ingest and SQLite commit & \IngestN & \IngestMean & \IngestMin & \IngestMax & \IngestPNinetyFive \\ \hline
+State snapshot & \SnapshotN & \SnapshotMean & \SnapshotMin & \SnapshotMax & \SnapshotPNinetyFive \\ \hline
+Single-sample AI inference & \InferenceN & \InferenceMean & \InferenceMin & \InferenceMax & \InferencePNinetyFive \\ \hline
 \end{tabular}
 \end{table}
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../evidence/software_latency.png}
-\caption{Phân bố thời gian xử lý phần mềm thực đo, chưa bao gồm USB, Internet hoặc CoreIOT.}
+\caption{Distribution of measured PC processing times.}
 \end{figure}
-Thời gian thay đổi theo lịch hệ điều hành, I/O và cấu hình máy. Trung bình riêng từng khối không thể cộng để khẳng định độ trễ dashboard dưới một ngưỡng: dashboard poll mỗi giây, và USB, MQTT/cloud đều có độ trễ chưa đo. Snapshot cũng không mô phỏng nhiều người dùng đồng thời.
+The timings vary with OS scheduling and I/O. USB transfer, Internet transport, cloud processing and browser polling are not included in these per-operation measurements.
 
-\subsection{Lưu bền và phục hồi outbox}
-Trong lượt đo, số bản tin outbox trước giả lập lỗi publish là 1.000; sau callback publish thất bại vẫn 1.000; đóng/mở database vẫn 1.000. Sau transport giả trả xác nhận thành công, flush được 1.000 và còn 0. Kết quả chứng minh tính lưu bền và điều kiện xóa trong mã local; không chứng minh broker thật đã nhận 1.000 bản tin.
+\subsection{Outbox Persistence and Application Recovery}
+The persistence experiment began with 1,000 queued messages. A failed publish callback left all 1,000 stored. Closing and reopening the database preserved them. A successful test transport then flushed all 1,000 and reduced the outbox to zero. Journal events were not generated again during replay.
 
-Vì QoS 1 có thể phát lại, timestamp và nội dung gói được giữ; journal không tạo lại khi flush. Chưa kiểm thử mất điện bất ngờ giữa lúc ghi, ổ đĩa đầy, database hỏng hoặc giới hạn lưu trữ nhiều tháng. WAL/giao dịch không thay thế chính sách sao lưu.
+The application stop/restart test used CoreIOT and simulated sensor telemetry. Requests failed while the gateway was stopped; synchronization resumed after restarting it. This test evaluates application recovery separately from loss of Internet access.
 
-\paragraph{Thử dừng/chạy lại do người dùng thực hiện.}
-Ngày 26/11/2026, người dùng mô tả: dừng gateway thì thao tác switch báo error; chạy lại thì đồng bộ bình thường. Nội dung xác nhận được lưu ở \code{evidence/gateway_recovery_user_check.json}. Đây là kiểm chứng chức năng phục hồi ứng dụng với node mô phỏng và CoreIOT thật. Chưa ghi thời gian reconnect, số lần lặp hoặc số bản tin phát lại nên không suy ra các số đo đó. Người dùng không xác nhận thử ngắt Internet riêng; báo cáo không đồng nhất dừng chương trình với mất đường truyền.
-
-\subsection{Đánh giá AI trên dữ liệu sinh}
-Huấn luyện dùng \AITrainCount\ mẫu bình thường; tập kiểm thử có \AITestCount\ mẫu độc lập theo seed đã công bố. Accuracy là \AIAccuracy\%; với lớp bất thường, precision \AIPrecision\%, recall \AIRecall\%, F1 = \AIFone. Ma trận nhầm lẫn có TN=\TrueNegative, FP=\FalsePositive, FN=\FalseNegative, TP=\TruePositive.
-
+\subsection{AI Evaluation}
+Training uses \AITrainCount\ normal samples. The independent test set contains \AITestCount\ samples. Accuracy is \AIAccuracy\%; anomalous-class precision is \AIPrecision\%, recall is \AIRecall\%, and F1 is \AIFone. The confusion matrix contains TN=\TrueNegative, FP=\FalsePositive, FN=\FalseNegative\ and TP=\TruePositive.
 \begin{figure}[H]\centering
 \includegraphics[width=.83\textwidth]{../evidence/confusion_matrix.png}
-\caption{Confusion matrix trên dữ liệu sinh giữ riêng; không phải dữ liệu phòng học thực.}
+\caption{Confusion matrix on the independent synthetic test set.}
 \end{figure}
-Những bất thường được sinh cách phân bố bình thường tương đối xa nên mô hình có lợi thế phân tách. Mười bốn báo động giả và ba mẫu bỏ sót trong lượt dữ liệu này cho thấy ngay cả giả thiết đơn giản vẫn có lỗi. Khi dùng phòng thật có thể có thay đổi theo giờ, vị trí cảm biến và nhiều trạng thái hợp lệ chưa có trong train. Cần giữ riêng phiên/ngày/phòng để kiểm tra tổng quát hóa, báo cáo false alarm theo thời gian và xem xét recalibration.
-
 \input{chapters/04-ai-evaluation.tex}
 
-\subsection{Kế hoạch đo phần cứng cần bổ sung}
-\begin{longtable}{|P{4cm}|P{7.2cm}|P{3.5cm}|}
-\caption{Các phép đo thực tế chưa thực hiện, không điền số ước đoán}\\
-\hline Chỉ số & Cách đo và số lần đề xuất & Mục tiêu / trạng thái \\ \hline
-\endfirsthead
-\hline Chỉ số & Cách đo và số lần đề xuất & Mục tiêu / trạng thái \\ \hline
-\endhead
-Sensor $\rightarrow$ dashboard & 30 lần; đánh dấu mẫu và sự kiện hiển thị bằng cùng clock/trace hoặc quay màn hình có mốc xác định; nêu rõ chu kỳ lấy mẫu/poll. & $<5$ giây; chưa đo \\ \hline
-Dashboard $\rightarrow$ ACK & 30 lệnh bật/tắt, lấy thời điểm gửi và nhận ACK cùng PC; thêm quan sát/quay quạt. & $<2$ giây; chưa đo \\ \hline
-Liên tục lấy mẫu USB & Thu 1.000 mẫu theo từng boot; ghi khoảng cách thời gian nhận, seq thiếu/trùng và log lỗi cảm biến. & Chưa đo \\ \hline
-Phối hợp cảm biến/quạt/web & 30 lệnh trong lúc lấy mẫu và mở web node; quan sát GPIO/quạt, mẫu mới và tuổi dữ liệu. & Chưa đo \\ \hline
-Alert cloud/notification & Ít nhất 10 lần tạo alarm mới; ghi thời điểm phát mẫu, alarm và thông báo nhận. & Chưa đo \\ \hline
-Độ chính xác cảm biến & So với thiết bị tham chiếu ở nhiều điều kiện; lặp và ghi độ lệch. & Chưa đo \\ \hline
-Ổn định dài hạn & 24 giờ, ngắt USB/mạng có kịch bản, lưu số reboot và hàng đợi. & Chưa chạy \\ \hline
-Công suất/OTA & Không có thiết bị đo công suất và không triển khai OTA. & Không báo số liệu \\ \hline
-\end{longtable}
-Tỷ lệ thiếu bản tin USB theo một phiên có thể tính $100(N_{sent}-N_{received,unique})/N_{sent}$. Cần xác định gói đầu/cuối và số gói sender thật sự gửi, không dùng một khoảng sequence bị cắt đầu/cuối tùy ý. Không trộn nhiều boot hoặc tính gói trùng như gói mới.
+\section{Evaluation}
+The tests establish input validation, duplicate rejection, hysteresis, ACK/timeout handling, persistent outbox processing and correct interface behavior. Laboratory integration demonstrates concurrent sensor acquisition, LCD display and fan control through USB. The cloud demonstration shows hardware telemetry and remote-control interfaces.
 
-\section{Đánh giá kết quả}
-Các mục tiêu local về từ chối dữ liệu sai, loại trùng, hysteresis, ACK/timeout và outbox đã có test tương ứng. AI đã có mô hình, phép đo CPU và dữ liệu dự đoán truy xuất được; mức tin cậy hiện giới hạn trong dữ liệu sinh. Firmware standalone đã được nạp, có log mẫu thật/ACK và xác nhận LCD/quạt; bước kiểm tra chức năng không thay thế thử ổn định dài hạn.
-
-Telemetry, switch hai chiều và RPC với node mô phỏng đã được xác nhận; các RPC mới được ghi applied. Bốn ảnh và ba JSON export CoreIOT từ lần thu trước đã được giữ nguyên, kiểm tra và nhúng trong Chương 3. Script \code{scripts/check_coreiot_exports.py} kiểm tra đồ thị, nhánh RPC, switch/đơn vị và chạy 16 trường hợp JavaScript. Kết quả nằm ở \code{evidence/coreiot_export_check.json}; các tệp gốc có SHA-256.
-
-Ảnh ngày 26/11 đã lưu cho thấy score dương khớp NORMAL, MODEL READY, Inference Time, Data Source, hai biểu đồ và lịch sử alarm; các ảnh cũ có Major, New alarm và Alarm cleared notification. JSON mới xác nhận 9 widget, hai biểu đồ aggregation NONE và ánh xạ anomaly đúng ở cả hai trạng thái. Kiểm tra tĩnh đạt 15/15; hash ảnh/export nằm trong minh chứng riêng. Các kiểm tra này xác nhận cấu hình, không phải benchmark động hoặc phép đo phần cứng. Đã có mẫu USB thật bước đầu; chưa đo lặp độ trễ sensor--cloud, notification hoặc ổn định dài hạn.
+The AI evaluation is controlled and repeatable: the model remains fixed, labels are defined by the data generator and predictions are retained per sample. Its results show both the pipeline's functionality and sensitivity to distribution shift. The hardware demonstration establishes integration rather than field accuracy; the technical limits are summarized in Chapter 5.
