@@ -24,28 +24,42 @@
 \code{evidence/fan_sync_live_check.json} & Người dùng xác nhận cloud hai chiều; API local có các RPC mới applied với node mô phỏng. \\ \hline
 \code{evidence/dashboard_current_desktop.png}, \code{dashboard_current_mobile.png} & Chụp chỉ đọc gateway đang chạy ngày 26/11, có model AI; nguồn cảm biến simulation. \\ \hline
 \code{evidence/gateway_recovery_user_check.json} & Người dùng thử dừng/chạy lại gateway; lỗi lệnh khi dừng, khôi phục đồng bộ khi chạy; chưa đo thời gian. \\ \hline
-\code{docs/DEMO.md} & Kịch bản và câu hỏi bảo vệ; chưa phải video đã quay. \\ \hline
-\code{evidence/hardware/} & Nơi bổ sung dữ liệu/ảnh thực. Hiện chưa có minh chứng thiết bị trong phiên dựng mã. \\ \hline
+\code{evidence/video_review_20261211.json} & Hash video, thời lượng, khung hình/mốc thời gian và giới hạn rà soát. \\ \hline
+\code{docs/DEMO.md} & Hướng dẫn quay/câu hỏi bảo vệ; bản script kế hoạch không thay cho video cuối. \\ \hline
+\code{evidence/hardware/} & Log USB, 16 mẫu thật, ACK quạt, kiểm tra LCD và các ảnh trích video mới. \\ \hline
 \end{longtable}
 
-\section{Kịch bản video đề xuất}
-Video dự kiến 7--9 phút: giới thiệu mạch; cho thấy sequence USB và DHT20/quạt cùng hoạt động; mở web trên node; điều khiển với ACK; xem score AI và journal; xem gateway-child và dashboard CoreIOT; tạo/clear alarm và nhận notification; ngắt mạng và nối lại; xem stale khi sensor mất; cuối cùng đối chiếu bảng tự đánh giá. Mốc thời gian trong \code{docs/DEMO.md} chỉ là kế hoạch. Khi đã quay, nhóm thay bằng timestamp thật và điền link vào metadata.
+\section{Video demo hoàn chỉnh và mốc minh chứng}
+Video cuối \code{Demo_video_2353086_2353007.mp4} dài 5 phút 15 giây, nằm trong khoảng 5--10 phút đề khuyến nghị. Link Drive nằm ở trang thông tin nộp bài. Kịch bản 9 phút 40 giây trong docs là kế hoạch trước quay; báo cáo dùng mốc thực từ file video mới, không dùng timeline dự kiến để chứng minh tính năng.
+
+\begin{longtable}{|P{2.1cm}|P{8.5cm}|P{3.8cm}|}
+\hline Mốc video & Nội dung quan sát & Liên quan \\ \hline
+\endfirsthead
+\hline Mốc video & Nội dung quan sát & Liên quan \\ \hline
+\endhead
+00:43 & Mạch thật, LCD1602, cảm biến và quạt. & Phần cứng; LCD bổ sung \\ \hline
+01:22--01:35 & Web local trên PC cạnh mạch. & T08, T10 \\ \hline
+02:02 & Web SmartRoom Node trên điện thoại cạnh quạt. & T07 \\ \hline
+02:28 & Devices/Latest telemetry của room-node-01. & T08, T15 \\ \hline
+03:20--03:47 & Dashboard cloud, nguồn hardware, thẻ AI và Fan cạnh mạch. & T09, T11, T15 \\ \hline
+04:13 & Đồ thị SmartRoom alarms. & T12; không tự chứng minh notification mới \\ \hline
+\end{longtable}
 
 Mỗi mục đăng ký điểm liên kết trực tiếp với đoạn demo, screenshot hoặc log tương ứng. Thông tin học phần là CO3037, lớp CC01; ngày nộp được cập nhật theo LMS. Công việc chia đều 50/50; Bùi Quốc Thái tổng hợp mã nguồn và thực hiện commit GitHub cho nhóm.
 
 \section{Khai báo phạm vi sử dụng công cụ AI}
 Trong phiên làm việc này, công cụ AI hỗ trợ đọc đề bài/mẫu, chọn đề tài, đề xuất kiến trúc, viết firmware/gateway/dashboard/test, tạo script dữ liệu và soạn LaTeX. Công cụ cũng chạy các kiểm thử và phép đo được ghi log trên máy tính. Những kết quả đó phải được thành viên nhóm đọc, hiểu, thực thi lại và xác minh trước khi nộp.
 
-AI không cung cấp số đo cảm biến thực, ảnh lắp mạch, video demo hay thông báo CoreIOT giả. Nhóm đã có thiết bị tại lab; bộ minh chứng hiện chưa có log nạp/chạy board hoặc phép đo phần cứng. Phương án chính một board USB không sử dụng ESP-NOW. Người dùng tự cấu hình CoreIOT, thao tác switch cloud, thử dừng/chạy lại gateway và xác nhận kết quả. Công cụ đọc API local, ảnh/export và chạy Chrome với gateway mô phỏng riêng; chưa tự thao tác phiên đăng nhập CoreIOT. Hai thành viên xác nhận tỷ lệ công việc 50/50, với Bùi Quốc Thái phụ trách tổng hợp và commit GitHub.
+AI không cung cấp số đo cảm biến thực, ảnh lắp mạch, video demo hay thông báo CoreIOT giả. Nhóm đã có log nạp/chạy board, mẫu DHT20 thật và video lắp mạch. Công cụ đã nạp firmware, đọc USB, thử lệnh quạt và lưu kết quả; quan sát quạt/LCD được người dùng xác nhận. Phương án chính một board USB không sử dụng ESP-NOW. Người dùng tự cấu hình CoreIOT, thao tác switch cloud, thử dừng/chạy lại gateway và xác nhận kết quả. Công cụ đọc API local, ảnh/export và chạy Chrome với gateway mô phỏng riêng; chưa tự thao tác phiên đăng nhập CoreIOT. Hai thành viên xác nhận tỷ lệ công việc 50/50, với Bùi Quốc Thái phụ trách tổng hợp và commit GitHub.
 
 Phần tái sử dụng gồm thư viện Arduino/ESP-IDF, DHT20, ArduinoJson, Paho, scikit-learn và widget template ThingsBoard. Phần điều phối packet/ACK/outbox, dashboard HTML local, kịch bản test/đo và văn bản báo cáo được xây dựng cho dự án với trợ giúp AI. Mỗi thành viên chịu trách nhiệm giải thích phần được phân công khi vấn đáp.
 \section{Checklist trước nộp}
 \begin{enumerate}
 \item Kiểm tra thông tin học phần CO3037, lớp CC01 và tên PDF CO3037\_CC01\_IoTReport.pdf.
-\item Nạp/chạy một board standalone, xác nhận pin/nguồn/driver/cổng USB; lưu ảnh mạch thật.
+\item Đối chiếu các ảnh/log mạch thật và mốc thời gian trong video đã quay.
 \item Đo các kịch bản còn thiếu với số lần lặp, mean/min/max và dữ liệu gốc.
 \item Lưu ảnh/export cấu hình CoreIOT đang dùng và minh chứng Web notification đã nhận.
 \item Cập nhật tự đánh giá theo bằng chứng, không tự nhận T01/T04/T05/T06/T14/N07.
-\item Quay video và điền link; cấp quyền GitHub cho giảng viên.
+\item Video đã có; kiểm tra quyền Drive và quyền GitHub cho giảng viên trước nộp.
 \item Hai thành viên cùng rà soát nội dung; Bùi Quốc Thái tổng hợp cập nhật GitHub và dựng lại PDF.
 \end{enumerate}

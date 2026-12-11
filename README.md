@@ -4,6 +4,8 @@ Giám sát nhiệt độ/độ ẩm phòng học, phát hiện bất thường t
 
 [Báo cáo PDF](report/CO3037_CC01_IoTReport.pdf) · [Nguồn LaTeX](report/main.tex) · [Hướng dẫn CoreIOT](coreiot/README.md) · [Kịch bản demo](docs/DEMO.md)
 
+[Video demo hoàn chỉnh — 5 phút 15 giây](https://drive.google.com/drive/folders/11nHd8mIG45gyFEw2oHpNTnxqlzwuu4ep?usp=sharing) · [Danh sách nộp bài](docs/SUBMISSION.md)
+
 Dashboard đã có: [mở dashboard hiện tại](https://app.coreiot.io/dashboards/all/0ca724e0-e352-11f1-8cd8-29dc599bec29). Để thay hai nút bằng switch và giữ nguyên dashboard, xem [cập nhật tại chỗ](coreiot/UPDATE_EXISTING.md); không cần import thêm dashboard.
 
 **Nhóm:** Bùi Quốc Thái — 2353086 — thai.bui1569@hcmut.edu.vn; Nguyễn Vinh Anh Quân — 2353007 — quan.nguyenvinhanh@hcmut.edu.vn.
@@ -14,13 +16,13 @@ Máy tính có dashboard riêng tại `http://127.0.0.1:8080`; YoloUNO có web s
 
 ## Trạng thái thực tế
 
-- Firmware chính `standalone` cho **một YoloUNO** đã build trên PlatformIO ngày 09/12. Đã có thiết bị ở lab; chưa có log nạp/chạy thật trong bộ minh chứng.
+- Firmware `standalone` cho **một YoloUNO**, DHT20, quạt và LCD1602 đã build/nạp/chạy tại lab ngày 11/12. Log, mẫu hardware, ACK và xác nhận LCD/quạt nằm trong `evidence/hardware/`.
 - Gateway, HTTP dashboard, journal, xử lý lệnh/ACK, outbox và adapter CoreIOT đã kiểm thử tự động. Xem `evidence/pytest.xml` và `evidence/verification.json`.
 - AI Isolation Forest được train và đánh giá trên **dữ liệu sinh**, không phải số đo phòng học. Metrics/CSV có nguồn dữ liệu rõ ràng.
 - Cập nhật 26/11: switch web ↔ CoreIOT đã đồng bộ hai chiều sau khi sửa phạm vi chống lặp RPC theo phiên MQTT. Người dùng thử dừng/chạy lại gateway: lệnh báo error khi dừng, đồng bộ lại khi chạy. Xem `evidence/fan_sync_live_check.json` và `evidence/gateway_recovery_user_check.json`.
 - Đánh giá AI mở rộng dùng model cố định: bộ gốc, 5 seed mới (6.000 mẫu), normal dịch phân bố, lạnh khác train và bất thường hiếm. Luật ngưỡng tốt hơn AI trên bộ nóng/ẩm; AI có FPR 20,1% khi normal dịch phân bố và precision 59,70% ở tập bất thường hiếm. Đây là kết quả dữ liệu sinh, chưa phải hiệu quả thực địa. Xem `evidence/ai_evaluation.json` và Chương 4 của báo cáo.
 - Đã kiểm tra ảnh/JSON dashboard mới ngày 26/11: 9 widget, hai biểu đồ aggregation NONE, các thẻ AI và switch đúng. `evidence/coreiot_dashboard_ai_check.json` có 15/15 kiểm tra cấu hình đạt. Bốn ảnh và ba JSON gốc ngày 18/11 vẫn được bảo toàn riêng.
-- PDF cập nhật ngày 09/12, mã môn CO3037, lớp CC01, tỷ lệ công việc 50/50 và các bảng kẻ kín từng ô. Báo cáo đủ sáu chương, dùng kết quả 57 test, có so sánh AI và ảnh/JSON CoreIOT mới được giữ theo ngày thu; vẫn cần video và phép đo phần cứng trước khi nộp.
+- PDF cập nhật ngày 11/12, CO3037, CC01, công việc 50/50, bảng kẻ kín từng ô. Bản chốt có video 5:15, link Drive, ảnh trích mạch/web/cloud/RuleChain và log hardware; giữ rõ giới hạn về benchmark lặp, hiệu chuẩn và thử dài hạn.
 
 ## Chạy thử nhanh trên Windows
 
@@ -138,8 +140,8 @@ Hướng dẫn quay từng cảnh, timeline và câu hỏi bảo vệ: [docs/DEM
 | Mã | Điểm tối đa | Nội dung chuẩn bị | Tình trạng cần lưu ý |
 |---|---:|---|---|
 | T06 | 1,5 | Không đăng ký trong phương án USB một board | Mã ESP-NOW cũ chỉ giữ tùy chọn |
-| T07 | 1 | Web server trên YoloUNO | Build đạt; cần ảnh web/điều khiển board |
-| T08 | 1 | Gateway hai chiều, lưu bền, ACK | Telemetry/RPC cloud và dừng/chạy lại đã xác nhận với sensor mô phỏng; cần USB thật |
+| T07 | 1 | Web server trên YoloUNO | Video điện thoại SmartRoom Node khoảng 02:02; PC gateway chạy để cấp ID/ACK |
+| T08 | 1 | Gateway hai chiều, lưu bền, ACK | Có USB/ACK quạt thật và video cloud; benchmark lặp còn thiếu |
 | T09 | 1 | Isolation Forest trên gateway | Model thật, baseline và stress test đã chạy; dữ liệu vẫn sinh |
 | T10 | 1 | Giao diện giám sát/điều khiển PC | Đã chạy local |
 | T11 | 1 | Template dashboard CoreIOT | Ảnh/JSON mới 9 widget, 15/15 kiểm tra đạt; switch hai chiều, AI và biểu đồ NONE |

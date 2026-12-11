@@ -2,6 +2,8 @@
 
 Phương án hiện tại: **1 YoloUNO + DHT20 + module quạt + LCD1602 + PC gateway/AI + CoreIOT**. Bản dựng dự kiến **9 phút 40 giây**. Đọc lời thoại từ [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md); dùng tài liệu này để chuẩn bị và quay từng cảnh.
 
+**Cập nhật sau quay:** video cuối thực tế dài **5 phút 15 giây**, đã gắn link trong báo cáo và README. Timeline dưới đây là kế hoạch trước quay; mốc minh chứng thực tế nằm trong phụ lục báo cáo và `evidence/video_review_20261211.json`. Xem [danh sách nộp bài](SUBMISSION.md).
+
 ## 1. Đối chiếu đề và phạm vi minh chứng
 
 Nguồn: [Project_Annoucement_IoT.pdf](../Project_Annoucement_IoT.pdf), theo số trang thực của file:
@@ -207,7 +209,7 @@ Mốc dưới là **kế hoạch**; thay bằng timestamp thực sau dựng. Th�
 2. Lướt `standalone.cpp` (DHT20/LCD/quạt/web/USB), `gateway/core.py` (kiểm tra dữ liệu, SQLite, ACK/outbox), `ai/` (train/evaluate).
 3. Hiện kết quả test phần mềm và `evidence/hardware/`. Không đọc timing HTTP/polling hay inference thành độ trễ toàn hệ thống.
 4. Chỉ nguồn template `coreiot/templates/PROVENANCE.json`, thư viện và khai báo AI hỗ trợ.
-5. Cho thấy báo cáo sáu phần, bảng tự đánh giá, phân công 50/50. Báo cáo hiện là snapshot **09/12**: cần bổ sung kết quả lab/LCD và link video trước nộp, không nói đã chứa các minh chứng mới nếu chưa cập nhật.
+5. Cho thấy báo cáo sáu phần, bảng tự đánh giá và phân công 50/50. Bản chốt **11/12** đã bổ sung log lab/LCD, khung hình thực và link video; không dùng timeline dự kiến để thay mốc video thật.
 6. Đọc lời phần 10.
 
 ### Cảnh 11 — Conclusion

@@ -12,11 +12,12 @@ PACKAGES:
  - toolchain-xtensa-esp32s3 @ 8.4.0+2021r2-patch5
 LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
 LDF Modes: Finder ~ chain, Compatibility ~ soft
-Found 35 compatible libraries
+Found 36 compatible libraries
 Scanning dependencies...
 Dependency Graph
 |-- ArduinoJson @ 6.21.5
 |-- DHT20 @ 0.3.2
+|-- LiquidCrystal_I2C @ 1.1.4
 |-- Preferences @ 2.0.0
 |-- WebServer @ 2.0.0
 |-- WiFi @ 2.0.0
@@ -25,11 +26,11 @@ Building in release mode
 Retrieving maximum program size .pio\build\standalone\firmware.elf
 Checking size .pio\build\standalone\firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [=         ]  13.8% (used 45320 bytes from 327680 bytes)
-Flash: [======    ]  58.1% (used 761141 bytes from 1310720 bytes)
-========================= [SUCCESS] Took 28.78 seconds =========================
+RAM:   [=         ]  13.8% (used 45368 bytes from 327680 bytes)
+Flash: [======    ]  58.3% (used 763925 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 7.70 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-standalone     SUCCESS   00:00:28.783
-========================= 1 succeeded in 00:00:28.783 =========================
+standalone     SUCCESS   00:00:07.699
+========================= 1 succeeded in 00:00:07.699 =========================

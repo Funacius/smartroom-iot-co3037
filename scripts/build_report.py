@@ -41,6 +41,8 @@ ai = json.loads((ROOT / "evidence/ai_metrics.json").read_text(encoding="utf-8"))
 extended_ai = json.loads((ROOT / "evidence/ai_evaluation.json").read_text(encoding="utf-8"))
 bench = json.loads((ROOT / "evidence/software_metrics.json").read_text(encoding="utf-8"))
 suite = ET.parse(ROOT / "evidence/pytest.xml").getroot().find("testsuite")
+if suite is None or int(suite.get("failures", 0)) or int(suite.get("errors", 0)):
+    raise SystemExit("Run a successful pytest verification before building the final report")
 verification = json.loads((ROOT / "evidence/verification.json").read_text(encoding="utf-8"))
 firmware = verification.get("firmware_build", {})
 firmware_log = (ROOT / "evidence/firmware_build.log").read_text(encoding="utf-8")
@@ -200,6 +202,16 @@ for name in ["dashboard_current_desktop.png", "ai_comparison.png", "ai_decision_
     new_images[name] = (pixmap.width, pixmap.height) in embedded_sizes
 if not all(new_images.values()):
     raise SystemExit("A current switch/AI figure is missing from the compiled PDF")
+hardware_images = {}
+for name in ["video_hardware_0043.jpg", "video_board_web_0202.jpg",
+             "video_cloud_0320.jpg", "video_rulechain_0413.jpg"]:
+    pixmap = pymupdf.Pixmap(str(ROOT / "evidence/hardware" / name))
+    hardware_images[name] = (pixmap.width, pixmap.height) in embedded_sizes
+if not all(hardware_images.values()):
+    raise SystemExit("A final-video hardware frame is missing from the PDF")
+video_link_embedded = any(meta["video"] == link.get("uri") for page in document for link in page.get_links())
+if not video_link_embedded:
+    raise SystemExit("The final video link is missing from the PDF hyperlinks")
 ai_card_titles = ["AI Availability", "Anomaly Score", "Anomaly Detection", "Inference Time", "Data Source"]
 ai_cards_documented = {title: re.sub(r"\s+", "", title) in text for title in ai_card_titles}
 if not all(ai_cards_documented.values()):
@@ -217,6 +229,8 @@ if dashboard_audit["failed"] or hashlib.sha256(dashboard_export.read_bytes()).he
             "source": "report/main.tex",
             "coreiot_images_embedded": coreiot_images,
             "updated_figures_embedded": new_images,
+            "hardware_video_frames_embedded": hardware_images,
+            "video_link_embedded": video_link_embedded,
             "report_date": meta["report_date"],
             "course_code": meta["course_code"],
             "class_code": meta["class_code"],

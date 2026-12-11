@@ -1,6 +1,6 @@
 \chapter{HƯỚNG DẪN SỬ DỤNG MÃ NGUỒN}
 \section{Repository và cấu trúc thư mục}
-Repository: \href{\RepoURL}{github.com/Funacius/smartroom-iot-co3037}. Dự án được tạo riêng tư; trước khi nộp, chủ repository cấp quyền cho tài khoản GitHub do giảng viên cung cấp hoặc tự quyết định chuyển công khai. Không cần công khai token/cấu hình local.
+Repository: \href{\RepoURL}{github.com/Funacius/smartroom-iot-co3037}. Repository hiện công khai theo lần rà soát 11/12/2026. Token và cấu hình local vẫn được loại khỏi Git; không cần tài khoản để đọc mã nguồn công khai.
 \begin{verbatim}
 smartroom-iot-co3037/
   firmware/      platformio.ini, boards/, include/, src/
@@ -14,7 +14,7 @@ smartroom-iot-co3037/
   evidence/      logs, metrics, CSV, charts, screenshots
   README.md
 \end{verbatim}
-Các đường dẫn được tính từ gốc repository. Thư mục \code{runtime/}, môi trường ảo, \code{.pio/}, token và cấu hình local được bỏ qua bởi Git. Bùi Quốc Thái phụ trách tổng hợp mã nguồn và commit GitHub; hai thành viên cùng thực hiện công việc theo tỷ lệ 50/50.
+Các đường dẫn được tính từ gốc repository. Đóng Serial Monitor/Monitor All trước khi chạy gateway hoặc nạp; chỉ một chương trình giữ cổng Serial. Thư mục \code{runtime/}, môi trường ảo, \code{.pio/}, token và cấu hình local được bỏ qua bởi Git. Bùi Quốc Thái phụ trách tổng hợp mã nguồn và commit GitHub; hai thành viên cùng thực hiện công việc theo tỷ lệ 50/50.
 
 \section{Yêu cầu môi trường}
 Máy phát triển cần Python 3.12, PlatformIO Core 6.2.0 hoặc extension PlatformIO đã cài trên VS Code, Git và trình duyệt. Phần nạp cần cáp dữ liệu, USB driver tương ứng và quyền mở cổng COM. Dựng báo cáo cần XeLaTeX từ MiKTeX/TeX Live với Times New Roman, Arial và Consolas. Các thư viện Python được liệt kê trong \code{requirements.txt}; phiên bản đã dùng được lưu ở \code{evidence/python_versions.json}.
@@ -30,10 +30,10 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python ai/train.py
 \end{verbatim}
-Repository riêng tư yêu cầu tài khoản đã được cấp quyền. Lệnh train mặc định sinh dữ liệu có nhãn nguồn, xuất model, metrics, dự đoán từng dòng và confusion matrix. Môi trường khác phiên bản scikit-learn nên train lại trước khi chạy gateway.
+Lệnh clone áp dụng cho repository công khai hiện tại. Lệnh train mặc định sinh dữ liệu có nhãn nguồn, xuất model, metrics, dự đoán từng dòng và confusion matrix. Môi trường khác phiên bản scikit-learn nên train lại trước khi chạy gateway.
 
 \subsection{Cấu hình phần cứng}
-Copy \code{firmware/include/config.example.h} thành \code{config.local.h}. Kiểm tra GPIO11 (SDA), GPIO12 (SCL), GPIO6 (D3) cho tín hiệu driver; GPIO6 không phải nhãn D6 (GPIO9). Đặt logic active-high/low theo module, đổi SSID/mật khẩu AP và Basic Auth. Chỉ dùng environment standalone cho một board USB; không cần MAC, key hoặc channel của các role cũ.
+Copy \code{firmware/include/config.example.h} thành \code{config.local.h}. Kiểm tra GPIO11 (SDA), GPIO12 (SCL), GPIO6 (D3) cho tín hiệu driver; GPIO6 không phải nhãn D6 (GPIO9). Đặt logic active-high/low theo module, đổi SSID/mật khẩu AP và Basic Auth. LCD1602 nối cổng đỏ I2C2, không dùng D6--D5; cấu hình LCD\_ENABLED và LCD\_I2C\_ADDRESS trong config local nếu cần. Chỉ dùng environment standalone cho một board USB; không cần MAC, key hoặc channel của các role cũ.
 
 Flash 4~MB/no PSRAM là cấu hình build bảo thủ của dự án, cần đối chiếu revision thật. Nếu board yêu cầu bootloader mode, dùng BOOT/RESET theo hướng dẫn của thiết bị. Không tự động nạp vào COM3/COM4 Bluetooth chỉ vì các cổng đó xuất hiện.
 
@@ -62,10 +62,10 @@ Mở \code{http://127.0.0.1:8080}. Trong mỗi vòng 60 giây, có 20 giây bìn
 \subsection{Build và nạp firmware}
 \begin{verbatim}
 pio run -d firmware -e standalone
-pio run -d firmware -e standalone -t upload --upload-port COM5
-pio device monitor --port COM5 --baud 115200
+pio run -d firmware -e standalone -t upload --upload-port COM11
+pio device monitor --port COM11 --baud 115200
 \end{verbatim}
-COM5 là ví dụ phải thay theo cổng board thật. Nếu \code{pio} chưa có trong PATH, dùng terminal PlatformIO hoặc gọi executable tại \code{.platformio/penv/Scripts/platformio.exe} trong thư mục người dùng. Tắt monitor đang giữ cổng USB trước khi chạy gateway. Nối USB của YoloUNO với PC; để chạy local không cloud, tạo \code{runtime/config.json} từ mẫu, sửa cổng rồi chạy:
+COM11 là cổng đã dùng tại lab, phải kiểm tra và thay theo máy thực tế. Nếu \code{pio} chưa có trong PATH, dùng terminal PlatformIO hoặc gọi executable tại \code{.platformio/penv/Scripts/platformio.exe} trong thư mục người dùng. Tắt monitor đang giữ cổng USB trước khi chạy gateway. Nối USB của YoloUNO với PC; để chạy local không cloud, tạo \code{runtime/config.json} từ mẫu, sửa cổng rồi chạy:
 \begin{verbatim}
 .venv\Scripts\python -m gateway.main --config runtime/config.json
 \end{verbatim}

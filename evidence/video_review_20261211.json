@@ -1,0 +1,43 @@
+{
+  "file": "docs/Demo_video_2353086_2353007.mp4",
+  "drive_folder": "https://drive.google.com/drive/folders/11nHd8mIG45gyFEw2oHpNTnxqlzwuu4ep?usp=sharing",
+  "sha256": "dc673412af4c7e665aebb566089989c948879817e373b8d2bfd35a6062f7f600",
+  "size_bytes": 290185663,
+  "duration_seconds": 315.12,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "video_codec": "HEVC Main 10",
+  "audio_codec": "AAC",
+  "review_scope": "24 sampled visual frames, selected full frames and container metadata; not a complete audio transcript",
+  "drive_access": "Not independently verified; browser tool could not open the folder",
+  "stills": [
+    {
+      "seconds": 43,
+      "file": "evidence/hardware/video_hardware_0043.jpg",
+      "sha256": "c0e76531a7b2b48340c49131a2b5c4f3b4834c26789cdb9f883c18e381bc19a7",
+      "observation": "Actual YoloUNO, DHT20, LCD1602 and fan module"
+    },
+    {
+      "seconds": 122,
+      "file": "evidence/hardware/video_board_web_0202.jpg",
+      "sha256": "3567fe0751c4242dd1013257f8fa21e3be2fcf910b08c36395db570a720ec72f",
+      "observation": "Phone showing SmartRoom Node web alongside the fan"
+    },
+    {
+      "seconds": 200,
+      "file": "evidence/hardware/video_cloud_0320.jpg",
+      "sha256": "d8ec410b091fe5cd9b0703b5852e4ae54fe6a11fe47ee0d6364700402438191b",
+      "observation": "CoreIOT dashboard with Data Source hardware and AI cards"
+    },
+    {
+      "seconds": 253,
+      "file": "evidence/hardware/video_rulechain_0413.jpg",
+      "sha256": "21b09a12a8134071c312347bc22b4d6ea8cf3fe6889554783b795734595c8592",
+      "observation": "SmartRoom alarm RuleChain diagram"
+    }
+  ],
+  "limits": [
+    "Sampled final-video frames do not establish a new notification receipt or a repeated recovery/latency benchmark.",
+    "Historical cloud exports/screenshots keep their original simulation attribution."
+  ]
+}

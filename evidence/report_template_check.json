@@ -1,0 +1,53 @@
+{
+  "template": "IoTReport_Template.docx",
+  "template_sha256": "4c00d7fc6208060825a242ef5ca2e7f29cdcf52beedec9be28e460b3232fd112",
+  "report_date": "11/12/2026",
+  "checks": {
+    "cover_with_course_class_members": true,
+    "submission_information": true,
+    "task_assignment_table": true,
+    "technology_self_assessment": true,
+    "table_of_contents": true,
+    "abbreviations": true,
+    "six_required_chapters": true,
+    "at_least_five_intro_references": true,
+    "references_and_ai_declaration": true,
+    "contributions_total_100": true,
+    "closed_cell_grid_tables": true,
+    "actual_hardware_photos": true,
+    "clickable_final_video_link": true,
+    "latex_without_layout_or_reference_issues": true,
+    "A4_matches_template": true,
+    "margins_match_template": true
+  },
+  "passed": 16,
+  "failed": 0,
+  "template_geometry": {
+    "width_mm": 210.0086111111111,
+    "height_mm": 297.00361111111107,
+    "left_mm": 25.011944444444442,
+    "right_mm": 20.002499999999998,
+    "top_mm": 20.002499999999998,
+    "bottom_mm": 20.002499999999998
+  },
+  "report_body_font_size_pt": 12,
+  "intro_distinct_references": 6,
+  "bibliography_entries": 13,
+  "pages": 54,
+  "adaptations": [
+    "Vietnamese text and LaTeX typesetting; mandatory template structure retained.",
+    "CO3037, CC01, no group code, 50/50 split and centralized Git commits as instructed by the group.",
+    "An extra LCD paragraph and dated visual evidence adapt the template to the actual project."
+  ],
+  "submission": {
+    "pdf": "report/CO3037_CC01_IoTReport.pdf",
+    "github": "https://github.com/Funacius/smartroom-iot-co3037",
+    "github_public": true,
+    "video": "https://drive.google.com/drive/folders/11nHd8mIG45gyFEw2oHpNTnxqlzwuu4ep?usp=sharing"
+  },
+  "remaining_manual_checks": [
+    "Open the Drive folder/video from an unauthenticated or lecturer account.",
+    "Confirm LMS deadline and any extra instructions.",
+    "A new notification receipt is not established by the sampled final-video frames; historical screenshots remain attributed to simulation."
+  ]
+}

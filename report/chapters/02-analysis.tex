@@ -1,6 +1,6 @@
 \chapter{PHÂN TÍCH HỆ THỐNG}
 \section{Kiến trúc tổng thể}
-Hệ thống chọn mô hình IoT Gateway. Một YoloUNO vừa đọc DHT20, điều khiển driver quạt, vừa cung cấp web cục bộ; node nối USB trực tiếp với PC. PC tổng hợp, lưu bền, suy luận và kết nối CoreIOT. Trên cloud, sensor được đại diện bằng child device \code{room-node-01}, qua gateway \code{smartroom-pc-gateway}.
+Hệ thống chọn mô hình IoT Gateway. Một YoloUNO đọc DHT20, hiển thị LCD1602, điều khiển driver quạt và cung cấp web cục bộ; node nối USB trực tiếp với PC. PC tổng hợp, lưu bền, suy luận và kết nối CoreIOT. Trên cloud, sensor được đại diện bằng child device \code{room-node-01}, qua gateway \code{smartroom-pc-gateway}.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/architecture.png}
 \caption{Kiến trúc thiết kế; mũi tên hai chiều thể hiện telemetry và điều khiển/ACK.}
@@ -23,7 +23,7 @@ T01 không được đăng ký vì đề bài yêu cầu cảm biến I2C \emph{
 \subsection{Lớp truyền thông}
 Phương án chính dùng USB, không đăng ký ESP-NOW (T06). Các environment hai board cũ được giữ riêng để có thể mở rộng về sau, không nằm trong luồng build/demo mặc định. Không cần peer MAC, channel hoặc khóa radio cho environment standalone.
 
-I2C dành cho DHT20, còn GPIO6 dành cho tín hiệu driver quạt. Hai chức năng dùng chân khác nhau và được phục vụ luân phiên trong vòng lặp có lịch lấy mẫu bằng millis; không chờ hai giây bằng delay. Đọc DHT20 vẫn là lời gọi đồng bộ, nên chưa khẳng định mọi tác vụ chạy song song hoàn toàn hoặc có bảo đảm thời gian thực. Chập mạch phụ thuộc đấu dây/nguồn, không được giải quyết chỉ bằng cách tăng số board: cần đúng điện áp, mass theo module và driver chịu tải phù hợp.
+I2C dùng chung cho DHT20 và LCD1602 với địa chỉ khác nhau, còn GPIO6 dành cho tín hiệu driver quạt. Hai chức năng dùng chân khác nhau và được phục vụ luân phiên trong vòng lặp có lịch lấy mẫu bằng millis; không chờ hai giây bằng delay. Đọc DHT20 vẫn là lời gọi đồng bộ, nên chưa khẳng định mọi tác vụ chạy song song hoàn toàn hoặc có bảo đảm thời gian thực. Chập mạch phụ thuộc đấu dây/nguồn, không được giải quyết chỉ bằng cách tăng số board: cần đúng điện áp, mass theo module và driver chịu tải phù hợp.
 
 USB dùng JSON một dòng một bản tin (JSONL). MQTT dùng QoS 1; token là của gateway. Mã hỗ trợ TLS với kiểm chứng CA hệ thống khi server cung cấp endpoint phù hợp. Với server lớp \code{app.coreiot.io}, profile riêng dùng cổng 1883 không TLS theo tài liệu chính thức \cite{coreiotconnect}. Paho cung cấp vòng lặp mạng và thông tin xác nhận publish \cite{paho}. Xác nhận broker không chứng minh cơ cấu vật lý đã chạy.
 
@@ -71,7 +71,8 @@ SQLite, HTTP/JSONL và thư viện Python là công cụ triển khai, không đ
 2 & Module DHT20 & I2C & 1 & Đo nhiệt độ/độ ẩm; đối chiếu nguồn cấp và pull-up module. \\ \hline
 3 & Quạt DC thấp áp và driver & GPIO vào driver & 1 bộ & Driver tương thích logic 3,3 V; không cấp tải từ GPIO. \\ \hline
 4 & Cáp USB dữ liệu & USB CDC & 1 & Nạp và nối node; đóng monitor trước khi gateway mở cổng. \\ \hline
-5 & Máy tính có Internet & USB + mạng & 1 & Python, SQLite, AI, MQTT và HTTP. \\ \hline
+5 & LCD1602 của bộ kit & I2C2 & 1 & Hiển thị số đo và Fan ON/OFF; không phải LVGL N03. \\ \hline
+6 & Máy tính có Internet & USB + mạng & 1 & Python, SQLite, AI, MQTT và HTTP. \\ \hline
 \end{tabular}
 \end{table}
-Chưa chốt chi phí vì phần cứng dùng từ lớp và chưa xác nhận danh mục module thực tế. Dự án không yêu cầu mua thêm thiết bị chỉ để tăng số lượng mã chấm điểm.
+Phần cứng dùng từ lab, chưa lập bảng chi phí mua sắm riêng. DHT20, quạt và LCD đã có ảnh/video lắp thật. Dự án không yêu cầu mua thêm thiết bị chỉ để tăng số lượng mã chấm điểm.

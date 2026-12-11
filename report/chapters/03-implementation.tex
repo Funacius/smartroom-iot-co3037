@@ -2,15 +2,21 @@
 \section{Phần cứng và sơ đồ nối dây}
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/wiring_proposed.png}
-\caption{Một YoloUNO nối DHT20 và driver quạt; sơ đồ đề xuất, chưa phải ảnh mạch đã lắp.}
+\caption{Sơ đồ các cổng đã dùng: DHT20/I2C1, LCD1602/I2C2 và quạt/D3; ảnh lắp thật được trích riêng từ video.}
 \end{figure}
-Theo pinout OhStem, SDA là GPIO11, SCL là GPIO12; GPIO6 ứng với D3, còn nhãn D6 ứng với GPIO9 \cite{yolopinout}. Dự án chọn GPIO6 cho tín hiệu driver, không cắm nhầm sang D6. Trước khi cấp điện phải đối chiếu board thực tế và thông số module. Driver cần nhận logic 3,3~V; nguồn tải quạt cấp qua driver, mass tham chiếu theo module, không cấp quạt từ GPIO. Chưa xác định loại driver/quạt ở lab nên chưa coi sơ đồ là lắp ráp đã kiểm chứng.
+Theo pinout OhStem, SDA là GPIO11, SCL là GPIO12; GPIO6 ứng với D3, còn nhãn D6 ứng với GPIO9 \cite{yolopinout}. Dự án chọn GPIO6 cho tín hiệu driver, không cắm nhầm sang D6. Trước khi cấp điện phải đối chiếu board thực tế và thông số module. Driver cần nhận logic 3,3~V; nguồn tải quạt cấp qua driver, mass tham chiếu theo module, không cấp quạt từ GPIO. Module quạt và LCD đã chạy tại lab; ảnh video cho thấy cách lắp thực. Sơ đồ khối không thay thế sơ đồ điện chi tiết của module.
 
-Board definition \code{firmware/boards/yolo_uno.json} là cấu hình build riêng: ESP32-S3, 240~MHz, flash 4~MB, DIO, không bật PSRAM và dùng variant generic với GPIO khai báo tường minh. Đây không phải khẳng định mọi revision YoloUNO đều có cùng dung lượng flash. Cấu hình bộ nhớ bảo thủ đã build, còn khả năng boot phải xác nhận trên board thật.
+Board definition \code{firmware/boards/yolo_uno.json} là cấu hình build riêng: ESP32-S3, 240~MHz, flash 4~MB, DIO, không bật PSRAM và dùng variant generic với GPIO khai báo tường minh. Đây không phải khẳng định mọi revision YoloUNO đều có cùng dung lượng flash. Cấu hình này đã build và boot trên board lab có flash vật lý 16 MB, PSRAM 8 MB được esptool nhận diện; firmware hiện không bật PSRAM và dùng phân vùng build bảo thủ 4 MB.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{../evidence/hardware/video_hardware_0043.jpg}
+\caption{Mạch thật, LCD1602, DHT20 và module quạt; khung hình 00:43 của video cuối, không phải ảnh sinh.}
+\label{fig:hardware-real}
+\end{figure}
 
 \section{Firmware thiết bị}
 \subsection{Một node USB dùng chung cho cảm biến và quạt}
-Environment mặc định \code{standalone} chỉ biên dịch \code{firmware/src/standalone.cpp}. Firmware đọc DHT20, điều khiển GPIO, cung cấp web và truyền JSONL trực tiếp qua USB với PC; không khởi tạo ESP-NOW. PlatformIO ghim \code{espressif32@6.13.0}, Arduino-ESP32 2.0.17, ArduinoJson 6.21.5 và DHT20 0.3.2. Build ngày 09/12 thành công; log ở \code{evidence/firmware_build.log}.
+Environment mặc định \code{standalone} chỉ biên dịch \code{firmware/src/standalone.cpp}. Firmware đọc DHT20, điều khiển GPIO, LCD, web và USB JSONL; không khởi tạo ESP-NOW. Ghim espressif32 6.13.0, Arduino-ESP32 2.0.17, ArduinoJson 6.21.5, DHT20 0.3.2 và LiquidCrystal\_I2C 1.1.4; log build/nạp ở \code{evidence/firmware_build.log} và \code{evidence/hardware/upload_lcd1602_20261211.log}.
 
 Sau boot, firmware đặt mức điện tắt trước khi mở chân output, tạo boot ID ngẫu nhiên và đọc command ID cuối từ NVS. I2C được mở ở GPIO11/12. Lịch \code{millis()} lấy mẫu mỗi 2 giây; giữa các lần lấy mẫu, loop xử lý Serial, web và thời hạn quạt. Lời gọi đọc DHT20 vẫn đồng bộ, không phải xử lý song song hoàn toàn. Chưa đo độ trễ vòng lặp thực tế khi vừa đọc cảm biến vừa thao tác web/quạt.
 
@@ -18,10 +24,19 @@ Chỉ khi \code{read()} thành công và giá trị hữu hạn trong miền ch�
 
 Lệnh quạt đặt trạng thái boolean, không toggle. ID tăng phải ghi NVS thành công trước khi áp dụng; ID cũ bị từ chối. ID lặp chỉ ACK đầu ra hiện tại, không áp dụng lại và không gia hạn lease. Khi bật, quạt có lease 30 giây rồi tự tắt; lỗi cảm biến cũng đưa đầu ra về tắt. Telemetry sau đó công bố trạng thái mới. ACK xác nhận đầu ra firmware, chưa phải đo tốc độ hay dòng điện quạt.
 
+\paragraph{LCD1602 trên bus I2C.}
+LCD của bộ kit nối cổng đỏ I2C2, DHT20 nối I2C1 theo tài liệu OhStem \cite{ohstem,lcd1602}. Firmware thử địa chỉ LCD 0x21, 0x27 và 0x3F, không ghi lệnh LCD vào địa chỉ DHT20 0x38. Dòng đầu hiện nhiệt độ một chữ số thập phân và độ ẩm làm tròn; dòng sau hiện Fan ON/OFF. Telemetry giữ số thực gốc. Chỉ ghi lại hàng có nội dung đổi, đệm khoảng trắng, không clear liên tục. Khi không thấy/mất LCD thì bỏ cập nhật LCD; lỗi cảm biến được hiển thị DHT20 ERROR. Các nhánh lỗi này đã biên dịch, chưa thử fault injection vật lý. Lượt kiểm tra thật xác nhận số đo và Fan ON rồi OFF; xem Chương 4. Không đăng ký N03 vì đây không phải LVGL.
+
 \subsection{Web server trên thiết bị (T07)}
 Node chạy \code{WebServer} cổng 80, AP \code{SmartRoom-Node}. Điện thoại kết nối AP và mở \code{192.168.4.1}; trang tự viết đọc \code{/api/state}, hiển thị nhiệt độ, độ ẩm, quạt và tuổi dữ liệu. API \code{/api/fan} nhận boolean, phát \code{local_command} qua USB tới PC để cấp ID và dùng chung retry/ACK với lệnh cloud. HTTP 202 chỉ xác nhận gửi yêu cầu. Điều khiển cần PC gateway đang chạy; đọc DHT20, xem web và lease tắt quạt vẫn chạy khi PC ngừng.
 
-Trang yêu cầu Basic Auth; đổi mật khẩu AP và quản trị trong cấu hình local. Basic Auth qua HTTP chỉ phù hợp AP lab riêng, không thay thế HTTPS. Đã có bằng chứng build; chưa có ảnh web chạy trên board nên T07 chưa được coi là hoàn tất.
+Trang yêu cầu Basic Auth; đổi mật khẩu AP và quản trị trong cấu hình local. Basic Auth qua HTTP chỉ phù hợp AP lab riêng, không thay thế HTTPS. Video cuối tại khoảng 02:02 cho thấy web SmartRoom Node trên điện thoại bên cạnh mạch; khung hình được trích ở Hình \ref{fig:hardware-web}. Không dùng web PC thay cho web trên thiết bị.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{../evidence/hardware/video_board_web_0202.jpg}
+\caption{Web SmartRoom Node trên điện thoại cạnh mạch; khung hình 02:02 của video demo.}
+\label{fig:hardware-web}
+\end{figure}
 
 \section{Truyền thông giữa các thiết bị}
 \begin{table}[H]\centering\small
@@ -42,7 +57,7 @@ Ví dụ một mẫu USB hợp lệ:
  "boot":1234,"seq":8,"temperature":27.6,
  "humidity":61.2,"fan":false,"data_source":"hardware"}
 \end{verbatim}
-Các role \code{sensor}/\code{bridge} và khung ESP-NOW cũ vẫn được giữ để mở rộng tùy chọn \cite{espnow}; chúng bị loại khỏi build standalone bằng source filter, không cần nạp và không dùng đăng ký điểm T06 trong phương án chính. Bằng chứng còn cần thu là USB JSONL thật, DHT20 và quạt hoạt động đồng thời, ACK và ảnh nối dây.
+Các role \code{sensor}/\code{bridge} và khung ESP-NOW cũ vẫn được giữ để mở rộng tùy chọn \cite{espnow}; chúng bị loại khỏi build standalone bằng source filter, không cần nạp và không dùng đăng ký điểm T06 trong phương án chính. USB JSONL, ACK và các mẫu khi quạt/LCD hoạt động đã lưu ở evidence/hardware; video bổ sung ảnh lắp thực và các giao diện.
 
 \section{IoT Gateway}
 \subsection{Thu thập, lưu trữ và đường điều khiển (T08, T15)}
@@ -166,6 +181,12 @@ Riêng Anomaly Detection, \code{compareToValue=false} làm cờ anomaly=false ch
 Ảnh mới đã được xem trong trao đổi nhưng chưa có file gốc tại đường dẫn minh chứng khi dựng PDF. Nhóm cần lưu \code{evidence/coreiot/SmartRoom_Dashboard_20261126.png} để ảnh được tự động nhúng ở lần dựng tiếp theo; bảng cấu hình và quan sát ở trên được giữ rõ nguồn.
 }
 
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{../evidence/hardware/video_cloud_0320.jpg}
+\caption{Dashboard CoreIOT của lượt demo mới: Data Source hardware, biểu đồ và thẻ AI; khung hình 03:20.}
+\label{fig:cloud-hardware}
+\end{figure}
+
 \subsection{RuleChain và notification (T12, T13)}
 RuleChain mới tên \code{SmartRoom alarms}, không đặt làm root toàn tài khoản. Nhánh Post telemetry được lưu timeseries rồi lọc điều kiện nhiệt độ $\geq32$~°C hoặc độ ẩm $\geq80$~\%RH hoặc anomaly=true. Nhánh True tạo alarm type \code{SmartRoom Environment}, mức MAJOR. Nhánh False kiểm tra điều kiện phục hồi: nhiệt độ $\leq30$, độ ẩm $\leq75$ và không anomaly; chỉ khi đạt mới clear. Vùng giữa giữ alarm hiện tại.
 
@@ -194,6 +215,11 @@ Export \code{smartroom_alarms.json} xác nhận chuỗi Telemetry only $\rightar
 \end{figure}
 
 Thông báo đã có trên tài khoản nên không tạo thêm rule trùng lặp. Chưa có export recipient/template/notification rule nên không khẳng định nhóm tự viết các cấu hình đó. Chưa kiểm chứng email/SMTP. Ảnh gốc và ba JSON export được giữ nguyên; SHA-256 và kết quả kiểm tra nằm ở \code{evidence/coreiot_export_check.json}. Không suy ra độ trễ định lượng từ nhãn thời gian tương đối trên ảnh.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{../evidence/hardware/video_rulechain_0413.jpg}
+\caption{Đồ thị SmartRoom alarms trong video cuối tại 04:13. Đồ thị không tự chứng minh một thông báo mới đã được nhận.}
+\end{figure}
 
 \subsection{Cập nhật OTA (T14)}
 Không triển khai. Dự án nạp firmware qua USB bằng PlatformIO; không có phép đo thời gian OTA hoặc phiên bản trước/sau để nhận điểm T14.

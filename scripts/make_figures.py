@@ -45,7 +45,7 @@ def arrow(ax, start, end, label="", bi=True):
 fig, ax = plt.subplots(figsize=(10, 5.5))
 ax.set(xlim=(0, 12), ylim=(0, 6))
 ax.axis("off")
-box(ax, 0.2, 3.6, 2.9, 1.5, "One YoloUNO / USB node\nDHT20 (I2C) + fan driver\nLocal web server")
+box(ax, 0.2, 3.6, 2.9, 1.5, "One YoloUNO / USB node\nDHT20 + LCD1602 (I2C)\nFan driver + local web")
 box(ax, 4.6, 3.6, 2.9, 1.5, "PC gateway\nPython + SQLite\nIsolation Forest")
 box(ax, 9, 3.6, 2.8, 1.5, "CoreIOT\nGateway + child\nDashboard / alarms")
 arrow(ax, (3.15, 4.35), (4.55, 4.35), "USB JSONL")
@@ -96,16 +96,18 @@ box(
 )
 box(ax, 0.4, 5, 2.7, 0.7, "PC gateway / USB")
 arrow(ax, (1.75, 4.65), (1.75, 4.95), bi=True)
-box(ax, 5, 3.7, 2.7, 1.1, "DHT20 module\nSDA / SCL / 3V3 / GND")
-box(ax, 5, 1.7, 2.7, 1.1, "3.3 V logic driver\nIN / GND / DC supply")
+box(ax, 5, 3.7, 2.7, 1.1, "DHT20 / I2C1\nPower + signals via kit cable")
+box(ax, 9, 3.7, 2.7, 1.1, "LCD1602 / I2C2\nSame SDA/SCL bus")
+box(ax, 5, 1.7, 2.7, 1.1, "Kit fan driver\nD3 / power / GND")
 box(ax, 9, 1.7, 2.3, 1.1, "Low-voltage fan\nDC supply via driver")
 arrow(ax, (3.15, 4.25), (4.95, 4.25), "I2C", bi=False)
+arrow(ax, (7.75, 4.25), (8.95, 4.25), "Shared bus")
 arrow(ax, (3.15, 2.7), (4.95, 2.25), "GPIO", bi=False)
 arrow(ax, (7.75, 2.25), (8.95, 2.25), "Power", bi=False)
 ax.text(
     6,
     0.6,
-    "PROPOSED WIRING — verify actual board pinout/revision and module supply.\nNot a photograph or verified physical assembly. Fan is never powered from GPIO.",
+    "Connection diagram of the tested kit ports; not an electrical schematic.\nPhysical assembly is shown in the demo video. Fan motor is driven by its module.",
     ha="center",
     fontsize=10,
     color="#8c5221",

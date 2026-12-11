@@ -2,6 +2,8 @@
 
 Bản đọc cho video dự kiến **9 phút 40 giây**, đi cùng [hướng dẫn quay từng cảnh](DEMO.md). Đọc phần trích dẫn; phần “Thao tác” là chỉ dẫn, không đọc lên. Dành thời gian cho thao tác/quan sát; chọn nhánh khớp màn hình, không đọc tất cả các nhánh.
 
+Đây là bản lời đọc trước quay. Video cuối đã được người dùng hoàn thành, dài **5 phút 15 giây**; bản nộp dùng link Drive và các mốc thực trong phụ lục báo cáo, không lấy timeline kế hoạch này làm minh chứng.
+
 Theo kế hoạch, **Bùi Quốc Thái** và **Nguyễn Vinh Anh Quân** mỗi người trình bày 4 phút 50 giây. Công việc chia 50/50; Thái tổng hợp và commit GitHub. Nhãn cảnh dùng tiếng Anh, lời nói tiếng Việt.
 
 ## 01 — Introduction | 0:00–0:35 | Bùi Quốc Thái

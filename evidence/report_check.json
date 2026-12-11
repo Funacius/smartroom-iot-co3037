@@ -1,5 +1,5 @@
 {
-  "pages": 51,
+  "pages": 54,
   "latex_issues": [],
   "metadata_checked": true,
   "source": "report/main.tex",
@@ -15,7 +15,14 @@
     "ai_comparison.png": true,
     "ai_decision_regions.png": true
   },
-  "report_date": "09/12/2026",
+  "hardware_video_frames_embedded": {
+    "video_hardware_0043.jpg": true,
+    "video_board_web_0202.jpg": true,
+    "video_cloud_0320.jpg": true,
+    "video_rulechain_0413.jpg": true
+  },
+  "video_link_embedded": true,
+  "report_date": "11/12/2026",
   "course_code": "CO3037",
   "class_code": "CC01",
   "contributions_percent": {
@@ -24,12 +31,12 @@
   },
   "repository_maintainer": "B\u00f9i Qu\u1ed1c Th\u00e1i",
   "table_style": "closed cell grid",
-  "grid_tables_checked": 20,
+  "grid_tables_checked": 21,
   "output_file": "report/CO3037_CC01_IoTReport.pdf",
   "test_count": 57,
   "firmware_environment": "standalone",
-  "firmware_ram_bytes": 45320,
-  "firmware_flash_bytes": 761141,
+  "firmware_ram_bytes": 45368,
+  "firmware_flash_bytes": 763925,
   "ai_model_sha256": "e6472612f29de5aa7ed8f4b7969e7bdb66b2284443170c46e2bb8980b15261b9",
   "coreiot_ai_cards_documented": {
     "AI Availability": true,

@@ -86,15 +86,15 @@
 \hline Hạng mục & Thông tin \\ \hline
 \endhead
 GitHub & \href{\RepoURL}{github.com/Funacius/smartroom-iot-co3037} \\ \hline
-Quyền truy cập & Repository riêng tư; cần cấp quyền cho giảng viên trước khi nộp. \\ \hline
-Video demo & \VideoLink. Kịch bản dự kiến tại \code{docs/DEMO.md}. \\ \hline
+Quyền truy cập & Repository công khai tại ngày rà soát 11/12/2026; mã nguồn mở được qua liên kết GitHub. \\ \hline
+Video demo & \href{\VideoLink}{Mở thư mục video demo trên Google Drive}; bản cuối 5 phút 15 giây. Kiểm tra quyền xem trước nộp. \\ \hline
 Dashboard CoreIOT & \href{\DashboardLink}{Liên kết dashboard đã cung cấp}; cần đối chiếu với export bản đang dùng. \\ \hline
 Ngày dựng báo cáo & \ReportDate; chưa xác nhận ngày nộp LMS. \\ \hline
 Mã môn & \CourseCode. \\ \hline
 Lớp & \ClassCode. \\ \hline
 Tài liệu gốc & \code{Project_Annoucement_IoT.pdf} và \code{IoTReport_Template.docx}. \\ \hline
 \end{longtable}
-\notice{Các kết quả phần mềm và minh chứng ngày 26/11/2026 gồm switch web--CoreIOT đồng bộ hai chiều, RPC applied, dừng/chạy lại gateway khôi phục đồng bộ và đánh giá AI mở rộng trên dữ liệu sinh. Bản báo cáo ngày 09/12/2026 ghi mã môn CO3037, lớp CC01 và tỷ lệ đóng góp 50/50 do nhóm xác nhận. Phương án chính dùng một YoloUNO nối USB với PC, firmware standalone đã build. Nhóm đã tiếp cận thiết bị tại lab, nhưng chưa có log nạp/chạy và số đo phần cứng trong bộ minh chứng. Ảnh/export được giữ theo ngày thu; video demo chưa được cung cấp.}
+\notice{Bản chốt ngày 11/12/2026 giữ minh chứng mô phỏng ngày 26/11 và bổ sung log mạch thật: DHT20 qua USB, quạt bật/tắt có ACK, LCD1602 cập nhật theo đầu ra. Video cuối dài 5 phút 15 giây đã được người dùng cung cấp; báo cáo trích các khung hình có mốc thời gian và gắn link Drive. Các dữ liệu AI đánh giá vẫn là dữ liệu sinh; video không thay cho phép đo độ trễ lặp, sai số cảm biến hoặc ổn định dài hạn. CO3037, CC01, phân công 50/50 và bảng kẻ kín ô được giữ theo thông tin nhóm xác nhận.}
 
 \chapter*{BẢNG PHÂN CÔNG CÔNG VIỆC}
 \addcontentsline{toc}{chapter}{Bảng phân công công việc}
@@ -104,14 +104,14 @@ Hai thành viên xác nhận \textbf{phân chia công việc và tỷ lệ đón
 \endfirsthead
 \hline STT & Họ và tên & MSSV & Công việc phụ trách & Tỷ lệ \\ \hline
 \endhead
-1 & \MemberOneName & \MemberOneID & Firmware một node USB, cảm biến và điều khiển quạt; web trên board (T07); phụ trách tích hợp phần cứng; quản lý mã nguồn và commit GitHub; cùng kiểm thử, viết báo cáo. & \MemberOneShare\% \\ \hline
+1 & \MemberOneName & \MemberOneID & Firmware một node USB, DHT20, LCD1602 và điều khiển quạt; web trên board (T07); phụ trách tích hợp phần cứng; quản lý mã nguồn và commit GitHub; cùng kiểm thử, viết báo cáo. & \MemberOneShare\% \\ \hline
 2 & \MemberTwoName & \MemberTwoID & Gateway (T08), AI (T09), dashboard (T10, N06); cấu hình CoreIOT (T11--T13, T15); tổng hợp kết quả đánh giá; cùng kiểm thử, viết báo cáo và chuẩn bị demo. & \MemberTwoShare\% \\ \hline
 \end{longtable}
 Tổng tỷ lệ đóng góp: 100\%. Lịch sử commit được quản lý tập trung bởi \RepositoryMaintainer; công việc dự án được hai thành viên thực hiện theo tỷ lệ 50/50. Cả hai cùng nắm luồng dữ liệu, điều khiển và phần mình phụ trách để trình bày khi bảo vệ. Phạm vi trợ giúp AI được khai báo ở phụ lục.
 
 \chapter*{BẢNG TỰ ĐÁNH GIÁ YẾU TỐ CÔNG NGHỆ}
 \addcontentsline{toc}{chapter}{Bảng tự đánh giá yếu tố công nghệ}
-\noindent\textbf{Quy ước:} ``Phần mềm'' là đã chạy/kiểm thử trên PC; ``Build'' là biên dịch đạt, chưa chứng minh chạy trên board; ``Cấu hình'' là đã chuẩn bị file/hướng dẫn, chưa kiểm chứng server; ``Không'' là không triển khai. Không dùng tổng điểm mục tiêu thay cho điểm đã được công nhận.
+\noindent\textbf{Quy ước:} ``Mạch; video'' là có quan sát mạch/video; ``Phần mềm'' là đã chạy/kiểm thử trên PC; ``Build'' là biên dịch đạt, chưa chứng minh chạy trên board; ``Cấu hình'' là đã chuẩn bị file/hướng dẫn, chưa kiểm chứng server; ``Không'' là không triển khai. Không dùng tổng điểm mục tiêu thay cho điểm đã được công nhận.
 \small
 \begin{longtable}{|P{.8cm}|P{3.5cm}|P{.95cm}|P{2cm}|P{1.2cm}|P{4.85cm}|}
 \hline Mã & Yếu tố & Điểm & Trạng thái & Mục & Bằng chứng / việc còn thiếu \\ \hline
@@ -124,15 +124,15 @@ T03 & Cảm biến BLE & 1,5 & Không & 2.4 & Không dùng BLE. \\ \hline
 T04 & TinyML trên board & 1 & Không & 3.5 & AI đặt trên PC, không phải TinyML. \\ \hline
 T05 & Công cụ TinyML & 1 & Không & 3.5 & Không xuất model cho board. \\ \hline
 T06 & ESP-NOW & 1,5 & Không & 3.3 & Phương án chính dùng USB. Mã hai role cũ chỉ giữ tùy chọn; không đăng ký T06. \\ \hline
-T07 & Web trên thiết bị & 1 & Build & 3.2.2 & WebServer trong firmware standalone. Thiếu ảnh/trình diễn board. \\ \hline
-T08 & Gateway PC hai chiều & 1 & Phần mềm & 3.4 & Telemetry và RPC cloud mô phỏng đã chạy; thiếu USB/phần cứng thật. \\ \hline
-T09 & AI trên gateway & 1 & Phần mềm & 3.5 & \code{ai_evaluation.json}; so sánh ngưỡng, dịch phân bố, test model thật; chưa có dữ liệu thực. \\ \hline
-T10 & Giao diện gateway & 1 & Phần mềm & 3.4 & Switch, kiểm tra Chrome và ACK mô phỏng; đồng bộ RPC hai chiều. \\ \hline
-T11 & Template CoreIOT & 1 & Phần mềm; ảnh & 3.6.1 & Hình \ref{fig:coreiot-dashboard-updated}, Bảng \ref{tab:coreiot-ai-cards}; JSON mới kiểm tra 15/15, hai chart NONE. \\ \hline
-T12 & RuleChain & 1 & Phần mềm; ảnh & 3.6.2 & Hình \ref{fig:coreiot-root}, \ref{fig:coreiot-alarms}; hai JSON export và kiểm tra logic. \\ \hline
-T13 & Gửi thông báo & 0,5 & Phần mềm; ảnh & 3.6.2 & Hình \ref{fig:coreiot-notifications}: Web notification tạo/xóa đã nhận. \\ \hline
+T07 & Web trên thiết bị & 1 & Mạch; video & 3.2.2 & Web điện thoại cạnh mạch ở khoảng 02:02; Hình \ref{fig:hardware-web}. Lệnh cần PC cấp ID/ACK. \\ \hline
+T08 & Gateway PC hai chiều & 1 & Phần mềm & 3.4 & USB thật, ACK quạt và LCD đã kiểm tra; video khoảng 02:28/03:47 có telemetry và điều khiển cloud. \\ \hline
+T09 & AI trên gateway & 1 & Phần mềm & 3.5 & \code{ai_evaluation.json}; so sánh ngưỡng và drift; đã suy luận mẫu hardware, tập train/test vẫn là dữ liệu sinh. \\ \hline
+T10 & Giao diện gateway & 1 & Phần mềm & 3.4 & Switch PC và ACK mạch thật; video khoảng 01:22--01:35, log kiểm tra LCD/quạt ngày 11/12. \\ \hline
+T11 & Template CoreIOT & 1 & Phần mềm; ảnh & 3.6.1 & Hình \ref{fig:coreiot-dashboard-updated}, Bảng \ref{tab:coreiot-ai-cards}; JSON kiểm tra 15/15; thêm dashboard hardware ở video 03:20. \\ \hline
+T12 & RuleChain & 1 & Phần mềm; ảnh & 3.6.2 & Hình \ref{fig:coreiot-root}, \ref{fig:coreiot-alarms}; JSON và kiểm tra logic; đồ thị chain ở video 04:13. \\ \hline
+T13 & Gửi thông báo & 0,5 & Phần mềm; ảnh & 3.6.2 & Hình \ref{fig:coreiot-notifications}: Web notification tạo/xóa đã nhận ở lượt mô phỏng cũ; chưa xác nhận riêng thông báo mới trong video cuối. \\ \hline
 T14 & OTA & 2 & Không & 3.6.3 & Không có OTA. \\ \hline
-T15 & Đồng bộ gateway & 2 & Phần mềm & 3.4 & RPC mới applied, đồng bộ hai chiều và thử dừng/chạy lại; nguồn sensor mô phỏng. \\ \hline
+T15 & Đồng bộ gateway & 2 & Phần mềm & 3.4 & Gateway/child, telemetry hardware và Fan trong video khoảng 02:28--03:47; reconnect định lượng chưa đo. \\ \hline
 \end{longtable}
 
 \begin{longtable}{|P{.8cm}|P{4.6cm}|P{.95cm}|P{2cm}|P{1.2cm}|P{3.75cm}|}
