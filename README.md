@@ -131,7 +131,7 @@ Kiểm tra switch và đồng bộ lệnh hai chiều bằng Chrome: `python scr
 `python -m ai.evaluate` không train hoặc ghi đè model. Module kiểm tra dự đoán gốc, so sánh luật `temperature >= 32 OR humidity >= 80` không có hysteresis, xuất dự đoán từng mẫu và các lỗi vào `evidence/ai_evaluation_trials.csv`, `evidence/ai_error_samples.csv`. Các test `tests/test_ai.py` dùng model thật và kiểm tra CSV sai nhãn/miền. Score âm nghĩa là khác phân bố huấn luyện, không phải xác suất hay mức nguy hiểm. Hướng dẫn hoàn thiện dashboard tại [Mục 6 của CoreIOT README](coreiot/README.md#6-hoàn-thiện-dashboard-hiện-tại-khi-chưa-có-mạch).
 
 Thu thập từ phần cứng: `python scripts/record_hardware.py --url http://127.0.0.1:8081 --seconds 300`; script từ chối lưu simulation làm minh chứng phần cứng.
-Kịch bản demo và câu hỏi bảo vệ: [docs/DEMO.md](docs/DEMO.md).
+Hướng dẫn quay từng cảnh, timeline và câu hỏi bảo vệ: [docs/DEMO.md](docs/DEMO.md). Lời thuyết trình tiếng Việt chia cho hai thành viên: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md).
 
 ## Bám tiêu chí chấm điểm
 
