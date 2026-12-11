@@ -81,6 +81,21 @@ Các environment `sensor` và `bridge` cũ vẫn có thể build riêng bằng `
 Quạt mặc định tắt; lệnh bật có lease 30 giây rồi tự tắt; cảm biến lỗi cũng đưa đầu ra về tắt. Đây là mô hình học tập, chưa có cảm biến tốc độ để xác nhận quạt thực sự quay.
 Giữ DB gateway để ID lệnh không quay về đầu trong khi node lưu ID cũ ở NVS. Nếu bắt đầu một đợt triển khai mới và xóa DB, phải chủ ý đồng bộ/reset NVS node.
 
+### LCD 1602 tùy chọn
+
+LCD 1602 I2C của bộ kit dùng jack 4 chân: **cắm cổng ĐỎ I2C2**, không cắm cổng trắng D6–D5. DHT20 giữ ở I2C1, quạt giữ ở D4–D3. Rút nguồn trước khi chuyển dây. Các cổng I2C dùng chung bus GPIO11/12; LCD và DHT20 dùng địa chỉ khác nhau. Xem [hướng dẫn OhStem](https://docs.ohstem.vn/en/latest/yolo_uno/smart_home_uno/dht20.html).
+
+Firmware `standalone` hiển thị nhiệt độ một chữ số thập phân, độ ẩm làm tròn và trạng thái đầu ra quạt, ví dụ:
+
+```text
+T: 30.6C RH: 55%
+Fan: OFF
+```
+
+LCD đọc trực tiếp từ node, không cần gateway để xem số đo. Khi cảm biến lỗi, dòng đầu hiện `DHT20 ERROR`; quạt theo cùng cơ chế ACK/lease hiện có. Mỗi hàng được ghi đè có đệm khoảng trắng khi nội dung đổi, không clear màn hình liên tục. Độ ẩm trên telemetry vẫn giữ độ chính xác số thực, không bị làm tròn theo LCD.
+
+Địa chỉ LCD OhStem mặc định là `0x21`; firmware cũng thử `0x27` và `0x3F`. Có thể đặt `LCD_I2C_ADDRESS` trong `config.local.h` hoặc `LCD_ENABLED=0` để bỏ màn hình. Log `# LCD1602 ready at ...` xác nhận thiết bị I2C phản hồi, cần quan sát màn hình để xác nhận chữ hiển thị đúng. Không tìm thấy hoặc mất LCD thì bỏ cập nhật màn hình, cảm biến/USB/quạt vẫn tiếp tục; sau nối lại cần restart board. Khi nạp firmware hoặc mở Serial Monitor, dừng gateway trước để giải phóng cổng COM.
+
 ## CoreIOT
 
 Server của lớp: <https://app.coreiot.io/home>. Nếu chưa tạo gì, mở [hướng dẫn bắt đầu từ đầu](coreiot/README.md#bắt-đầu-ngay-trên-tài-khoản-của-bạn): tạo `smartroom-pc-gateway`, bật **Is gateway**, lấy token rồi chạy:

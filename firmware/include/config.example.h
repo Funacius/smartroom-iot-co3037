@@ -6,6 +6,10 @@
 #define I2C_SCL_PIN 12
 #define FAN_PIN 6
 #define FAN_ACTIVE_HIGH 1
+// Optional LCD1602 on a RED I2C port (I2C2), sharing SDA/SCL with DHT20.
+// 0x21 is the OhStem LCD address; standalone also checks 0x27 and 0x3F.
+#define LCD_ENABLED 1
+#define LCD_I2C_ADDRESS 0x21
 #define RADIO_CHANNEL 1
 #define SAMPLE_MS 2000
 #define FAN_LEASE_MS 30000

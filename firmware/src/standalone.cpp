@@ -1,15 +1,24 @@
-// One YoloUNO: DHT20 + fan output + local web, USB JSONL to the PC gateway.
+// One YoloUNO: DHT20 + fan + optional I2C LCD, web and USB JSONL to PC.
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <DHT20.h>
+#include <LiquidCrystal_I2C.h>
 #include <Preferences.h>
 #include <WebServer.h>
 #include <WiFi.h>
 #include <Wire.h>
+#include <memory>
 #if __has_include("config.local.h")
 #include "config.local.h"
 #else
 #include "config.example.h"
+#endif
+// Keep existing config.local.h files compatible with the optional display.
+#ifndef LCD_ENABLED
+#define LCD_ENABLED 1
+#endif
+#ifndef LCD_I2C_ADDRESS
+#define LCD_I2C_ADDRESS 0x21
 #endif
 
 WebServer web(80);
@@ -20,6 +29,63 @@ uint32_t lastCommandId = 0, lastCommandMs = 0;
 float temperature = 0, humidity = 0;
 bool fan = false, haveLatest = false, sensorOk = false, discardLine = false;
 String serialLine;
+std::unique_ptr<LiquidCrystal_I2C> lcd;
+uint8_t lcdAddress = 0;
+bool lcdAvailable = false;
+uint32_t lastLcdUpdate = 0;
+char previousLcdRows[2][17] = {};
+
+bool lcdResponding(uint8_t address) {
+    Wire.beginTransmission(address);
+    return Wire.endTransmission() == 0;
+}
+
+void beginLcd() {
+    if (!LCD_ENABLED) return;
+    // Probe known LCD backpack addresses only; never write to DHT20 at 0x38.
+    const uint8_t addresses[] = {LCD_I2C_ADDRESS, 0x21, 0x27, 0x3F};
+    for (uint8_t address : addresses) {
+        if (address == 0x38 || !lcdResponding(address)) continue;
+        lcd.reset(new LiquidCrystal_I2C(address, 16, 2));
+        lcd->init();
+        lcd->backlight();
+        lcdAddress = address;
+        lcdAvailable = true;
+        Serial.printf("# LCD1602 ready at 0x%02X on I2C; verify visible text\n", address);
+        return;
+    }
+    Serial.println("# LCD1602 not found; use RED I2C2. Sensing/control continue.");
+}
+
+void updateLcd() {
+    if (!lcdAvailable || millis() - lastLcdUpdate < 250) return;
+    lastLcdUpdate = millis();
+    char rows[2][17];
+    if (!haveLatest && lastSample == 0) {
+        snprintf(rows[0], sizeof(rows[0]), "%s", "Waiting DHT20");
+    } else if (!sensorOk || !haveLatest || millis() - latestMs >= 15000) {
+        snprintf(rows[0], sizeof(rows[0]), "%s", "DHT20 ERROR");
+    } else {
+        // Fits 16 columns even at -40.0 C / 100%RH; humidity rounded for display.
+        snprintf(rows[0], sizeof(rows[0]), "T:%5.1fC RH:%3.0f%%", temperature, humidity);
+    }
+    snprintf(rows[1], sizeof(rows[1]), "Fan: %s", fan ? "ON" : "OFF");
+    for (uint8_t row = 0; row < 2; ++row) {
+        size_t length = strlen(rows[row]);
+        memset(rows[row] + length, ' ', 16 - length);
+        rows[row][16] = '\0';
+        if (!strcmp(rows[row], previousLcdRows[row])) continue;
+        if (!lcdResponding(lcdAddress)) {
+            lcdAvailable = false;
+            Serial.println("# LCD1602 disconnected; sensing/control continue. Restart after reconnecting.");
+            return;
+        }
+        // Overwrite a padded row; avoid clear()/delay in the normal update loop.
+        lcd->setCursor(0, row);
+        lcd->print(rows[row]);
+        memcpy(previousLcdRows[row], rows[row], sizeof(rows[row]));
+    }
+}
 
 void outputFan(bool value) {
     fan = value;
@@ -131,6 +197,7 @@ setInterval(refresh,1000);refresh()</script></html>)HTML");
         json["device"] = ROOM_DEVICE;
         json["mode"] = "standalone";
         json["sensor_ok"] = sensorOk;
+        json["lcd_available"] = lcdAvailable;
         json["connected"] = haveLatest && sensorOk && millis() - latestMs < 15000;
         json["fan"] = fan;
         if (haveLatest) {
@@ -175,6 +242,7 @@ void setup() {
     }
     lastCommandId = preferences.getUInt("last_id", 0);
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
+    beginLcd();
     dht.begin();
     WiFi.mode(WIFI_AP);
     if (!WiFi.softAP(LOCAL_AP_SSID, LOCAL_AP_PASSWORD)) {
@@ -190,5 +258,6 @@ void loop() {
     web.handleClient();
     if (fan && millis() - lastCommandMs >= FAN_LEASE_MS) outputFan(false);
     sampleSensor();
+    updateLcd();
     delay(1);
 }

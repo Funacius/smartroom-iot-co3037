@@ -1,0 +1,122 @@
+Processing standalone (platform: espressif32@6.13.0; board: yolo_uno; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/yolo_uno.html
+PLATFORM: Espressif 32 (6.13.0) > YoloUNO ESP32-S3 (explicit GPIO, conservative 4MB flash, no PSRAM)
+HARDWARE: ESP32S3 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-builtin, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES:
+ - framework-arduinoespressif32 @ 3.20017.241212+sha.dcc1105b
+ - tool-esptoolpy @ 2.41100.0 (4.11.0)
+ - tool-mkfatfs @ 2.0.1
+ - tool-mklittlefs @ 1.203.210628 (2.3)
+ - tool-mkspiffs @ 2.230.0 (2.30)
+ - toolchain-riscv32-esp @ 8.4.0+2021r2-patch5
+ - toolchain-xtensa-esp32s3 @ 8.4.0+2021r2-patch5
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 36 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- ArduinoJson @ 6.21.5
+|-- DHT20 @ 0.3.2
+|-- LiquidCrystal_I2C @ 1.1.4
+|-- Preferences @ 2.0.0
+|-- WebServer @ 2.0.0
+|-- WiFi @ 2.0.0
+|-- Wire @ 2.0.0
+Building in release mode
+Compiling .pio\build\standalone\src\standalone.cpp.o
+Linking .pio\build\standalone\firmware.elf
+Retrieving maximum program size .pio\build\standalone\firmware.elf
+Checking size .pio\build\standalone\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  13.8% (used 45368 bytes from 327680 bytes)
+Flash: [======    ]  58.3% (used 763925 bytes from 1310720 bytes)
+Building .pio\build\standalone\firmware.bin with action:
+  "$PYTHONEXE" "$OBJCOPY" --chip esp32s3 elf2image --flash_mode ${__get_board_flash_mode(__env__)} --flash_freq ${__get_board_f_image(__env__)} --flash_size 4MB --elf-sha256-offset 0xb0 -o $TARGET $SOURCES
+Building .pio\build\standalone\firmware.bin
+esptool.py v4.11.0
+Creating esp32s3 image...
+Merged 2 ELF sections
+Successfully created esp32s3 image.
+Configuring upload protocol...
+AVAILABLE: cmsis-dap, esp-bridge, esp-builtin, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+Using manually specified: COM11
+Uploading .pio\build\standalone\firmware.bin
+esptool.py v4.11.0
+Serial port COM11
+Connecting...
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)
+Crystal is 40MHz
+USB mode: USB-Serial/JTAG
+MAC: a4:cb:8f:f1:f6:20
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00000000 to 0x00003fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Flash will be erased from 0x0000e000 to 0x0000ffff...
+Flash will be erased from 0x00010000 to 0x000cafff...
+SHA digest in image updated
+Compressed 14032 bytes to 9809...
+Writing at 0x00000000... (100 %)
+Wrote 14032 bytes (9809 compressed) at 0x00000000 in 0.2 seconds (effective 712.8 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 146...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (effective 927.0 kbit/s)...
+Hash of data verified.
+Compressed 8192 bytes to 47...
+Writing at 0x0000e000... (100 %)
+Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.1 seconds (effective 1171.0 kbit/s)...
+Hash of data verified.
+Compressed 764288 bytes to 495872...
+Writing at 0x00010000... (3 %)
+Writing at 0x0001be9b... (6 %)
+Writing at 0x00026910... (9 %)
+Writing at 0x00032708... (12 %)
+Writing at 0x00037ef0... (16 %)
+Writing at 0x0003e335... (19 %)
+Writing at 0x00043de1... (22 %)
+Writing at 0x00049418... (25 %)
+Writing at 0x0004e82a... (29 %)
+Writing at 0x00053919... (32 %)
+Writing at 0x000586fc... (35 %)
+Writing at 0x0005d6d2... (38 %)
+Writing at 0x00062555... (41 %)
+Writing at 0x000674cf... (45 %)
+Writing at 0x0006c88d... (48 %)
+Writing at 0x000719ed... (51 %)
+Writing at 0x00077545... (54 %)
+Writing at 0x0007c64a... (58 %)
+Writing at 0x00081541... (61 %)
+Writing at 0x00086649... (64 %)
+Writing at 0x0008b7d3... (67 %)
+Writing at 0x00090d1e... (70 %)
+Writing at 0x00095fa7... (74 %)
+Writing at 0x0009be8d... (77 %)
+Writing at 0x000a144f... (80 %)
+Writing at 0x000a7626... (83 %)
+Writing at 0x000b1b6c... (87 %)
+Writing at 0x000b6fe9... (90 %)
+Writing at 0x000bda0d... (93 %)
+Writing at 0x000c3371... (96 %)
+Writing at 0x000c8eac... (100 %)
+Wrote 764288 bytes (495872 compressed) at 0x00010000 in 4.3 seconds (effective 1419.3 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+========================= [SUCCESS] Took 19.06 seconds =========================
+
+Environment    Status    Duration
+-------------  --------  ------------
+standalone     SUCCESS   00:00:19.057
+========================= 1 succeeded in 00:00:19.057 =========================

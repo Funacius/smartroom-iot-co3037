@@ -1,0 +1,172 @@
+{
+  "checked_at": "2026-12-11T10:41:24.708849+07:00",
+  "firmware_environment": "standalone",
+  "firmware_bin_sha256": "e4e722cae7d765e6a340172764383321d8f0d23b564a838615fdd7983421a15d",
+  "device_mac": "a4:cb:8f:f1:f6:20",
+  "serial_port": "COM11",
+  "upload_log_format": {
+    "original_encoding": "utf-16",
+    "stored_encoding": "utf-8; LF; trailing whitespace removed",
+    "original_sha256": "50b146078bfb2110b4426c0d5cdb791775089d1c034c4dd87cc808cafa6d97b8"
+  },
+  "wiring_confirmed_by_user": {
+    "lcd1602": "I2C2",
+    "DHT20": "I2C1",
+    "fan": "D4-D3 (GPIO6 / D3)"
+  },
+  "display_library": "marcoschwartz/LiquidCrystal_I2C@1.1.4",
+  "ram_bytes": 45368,
+  "flash_bytes": 763925,
+  "user_observations": [
+    {
+      "question": "LCD displays temperature, humidity and Fan: OFF after upload",
+      "answer": "Đã hiện số liệu và Fan: OFF"
+    },
+    {
+      "question": "LCD changes to Fan: ON while the fan runs, then Fan: OFF when it stops",
+      "answer": "LCD đổi ON rồi OFF đúng"
+    }
+  ],
+  "commands": [
+    {
+      "id": 5,
+      "created": 1796960376.2793715,
+      "expires": 1796960381.2793715,
+      "device": "room-node-01",
+      "value": 1,
+      "status": "applied",
+      "rpc_key": null,
+      "rpc_id": null,
+      "sent": 1796960376.2941408,
+      "detail": "Device ACK",
+      "request_to_result_ms": 172.43399997823872
+    },
+    {
+      "id": 6,
+      "created": 1796960381.6683586,
+      "expires": 1796960386.6683586,
+      "device": "room-node-01",
+      "value": 0,
+      "status": "applied",
+      "rpc_key": null,
+      "rpc_id": null,
+      "sent": 1796960381.6824658,
+      "detail": "Device ACK",
+      "request_to_result_ms": 205.69080000859685
+    }
+  ],
+  "off_acknowledged": true,
+  "sensor_samples_during_fan_test": [
+    {
+      "id": 385,
+      "device": "room-node-01",
+      "boot": 2079331118,
+      "seq": 42,
+      "received": 1796960374.7197948,
+      "values": {
+        "temperature": 29.48360443,
+        "humidity": 60.98976135,
+        "fan": false,
+        "boot": 2079331118,
+        "seq": 42,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": 0.12163784607893369,
+        "anomaly": false,
+        "inference_ms": 8.722600003238767,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.7454583644866943
+    },
+    {
+      "id": 386,
+      "device": "room-node-01",
+      "boot": 2079331118,
+      "seq": 43,
+      "received": 1796960376.7283916,
+      "values": {
+        "temperature": 29.49810028,
+        "humidity": 60.85758209,
+        "fan": true,
+        "boot": 2079331118,
+        "seq": 43,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": 0.1223629761655034,
+        "anomaly": false,
+        "inference_ms": 9.60380001924932,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.8065049648284912
+    },
+    {
+      "id": 387,
+      "device": "room-node-01",
+      "boot": 2079331118,
+      "seq": 44,
+      "received": 1796960378.737033,
+      "values": {
+        "temperature": 29.49504852,
+        "humidity": 60.72950363,
+        "fan": true,
+        "boot": 2079331118,
+        "seq": 44,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": 0.12398331497546067,
+        "anomaly": false,
+        "inference_ms": 5.174100020667538,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.8670880794525146
+    },
+    {
+      "id": 388,
+      "device": "room-node-01",
+      "boot": 2079331118,
+      "seq": 45,
+      "received": 1796960380.731207,
+      "values": {
+        "temperature": 29.50534821,
+        "humidity": 60.72702408,
+        "fan": true,
+        "boot": 2079331118,
+        "seq": 45,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": 0.12539540322807596,
+        "anomaly": false,
+        "inference_ms": 19.582100008847192,
+        "threshold_alarm": false
+      },
+      "age_seconds": 0.4061589241027832
+    },
+    {
+      "id": 389,
+      "device": "room-node-01",
+      "boot": 2079331118,
+      "seq": 46,
+      "received": 1796960382.7139592,
+      "values": {
+        "temperature": 29.51831818,
+        "humidity": 60.77919006,
+        "fan": false,
+        "boot": 2079331118,
+        "seq": 46,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": 0.118738965035456,
+        "anomaly": false,
+        "inference_ms": 14.897200017003343,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.65509033203125
+    }
+  ],
+  "scope_limits": [
+    "One physical ON/OFF cycle; cloud disabled for this LCD integration test.",
+    "Visual LCD content confirmed by user; no display photograph captured.",
+    "Absent-LCD and sensor-error display paths compiled but not physically fault-injected.",
+    "LCD detection address not recorded in this run; no claim of testing every fallback address."
+  ]
+}
