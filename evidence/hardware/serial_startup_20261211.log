@@ -1,0 +1,6 @@
+{"type":"telemetry","device":"room-node-01","boot":1518959624,"seq":4,"temperature":28.9850235,"humidity":61.25507355,"fan":false,"data_source":"hardware"}
+# SmartRoom mode=standalone USB JSONL device=room-node-01 AP=SmartRoom-Node IP=192.168.4.1
+{"type":"telemetry","device":"room-node-01","boot":4237220704,"seq":1,"temperature":29.08649445,"humidity":61.08455658,"fan":false,"data_source":"hardware"}
+{"type":"telemetry","device":"room-node-01","boot":4237220704,"seq":2,"temperature":29.12349701,"humidity":61.03363037,"fan":false,"data_source":"hardware"}
+{"type":"telemetry","device":"room-node-01","boot":4237220704,"seq":3,"temperature":29.14600372,"humidity":60.96792221,"fan":false,"data_source":"hardware"}
+{"type":"telemetry","device":"room-node-01","boot":4237220704,"seq":4,"temperature":29.20837402,"humidity":60.85910797,"fan":false,"data_source":"hardware"}

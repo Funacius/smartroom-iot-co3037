@@ -1,0 +1,1117 @@
+{
+  "source": "physical USB YoloUNO; cloud disabled",
+  "commands": [
+    {
+      "id": 1,
+      "created": 1796959210.9043214,
+      "expires": 1796959215.9043214,
+      "device": "room-node-01",
+      "value": 1,
+      "status": "applied",
+      "rpc_key": null,
+      "rpc_id": null,
+      "sent": 1796959210.919324,
+      "detail": "Device ACK",
+      "request_to_result_ms": 160.23340000538155
+    },
+    {
+      "id": 2,
+      "created": 1796959216.2291403,
+      "expires": 1796959221.2291403,
+      "device": "room-node-01",
+      "value": 0,
+      "status": "applied",
+      "rpc_key": null,
+      "rpc_id": null,
+      "sent": 1796959216.2601476,
+      "detail": "Device ACK",
+      "request_to_result_ms": 126.59339999663644
+    }
+  ],
+  "samples": [
+    {
+      "id": 40,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 61,
+      "received": 1796959209.3773656,
+      "values": {
+        "temperature": 30.98983765,
+        "humidity": 55.89742661,
+        "fan": false,
+        "boot": 4237220704,
+        "seq": 61,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.01649881756707461,
+        "anomaly": true,
+        "inference_ms": 17.086099978769198,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.5069608688354492
+    },
+    {
+      "id": 40,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 61,
+      "received": 1796959209.3773656,
+      "values": {
+        "temperature": 30.98983765,
+        "humidity": 55.89742661,
+        "fan": false,
+        "boot": 4237220704,
+        "seq": 61,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.01649881756707461,
+        "anomaly": true,
+        "inference_ms": 17.086099978769198,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.6840243339538574
+    },
+    {
+      "id": 41,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 62,
+      "received": 1796959211.3579898,
+      "values": {
+        "temperature": 31.03065491,
+        "humidity": 55.8052063,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 62,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.022876552409121453,
+        "anomaly": true,
+        "inference_ms": 14.849400002276525,
+        "threshold_alarm": false
+      },
+      "age_seconds": 0.20848655700683594
+    },
+    {
+      "id": 41,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 62,
+      "received": 1796959211.3579898,
+      "values": {
+        "temperature": 31.03065491,
+        "humidity": 55.8052063,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 62,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.022876552409121453,
+        "anomaly": true,
+        "inference_ms": 14.849400002276525,
+        "threshold_alarm": false
+      },
+      "age_seconds": 0.7337822914123535
+    },
+    {
+      "id": 41,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 62,
+      "received": 1796959211.3579898,
+      "values": {
+        "temperature": 31.03065491,
+        "humidity": 55.8052063,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 62,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.022876552409121453,
+        "anomaly": true,
+        "inference_ms": 14.849400002276525,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.240088939666748
+    },
+    {
+      "id": 41,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 62,
+      "received": 1796959211.3579898,
+      "values": {
+        "temperature": 31.03065491,
+        "humidity": 55.8052063,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 62,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.022876552409121453,
+        "anomaly": true,
+        "inference_ms": 14.849400002276525,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.7642066478729248
+    },
+    {
+      "id": 42,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 63,
+      "received": 1796959213.3863323,
+      "values": {
+        "temperature": 31.05945587,
+        "humidity": 55.71517944,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 63,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.02474353934014517,
+        "anomaly": true,
+        "inference_ms": 12.34609997482039,
+        "threshold_alarm": false
+      },
+      "age_seconds": 0.25015735626220703
+    },
+    {
+      "id": 42,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 63,
+      "received": 1796959213.3863323,
+      "values": {
+        "temperature": 31.05945587,
+        "humidity": 55.71517944,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 63,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.02474353934014517,
+        "anomaly": true,
+        "inference_ms": 12.34609997482039,
+        "threshold_alarm": false
+      },
+      "age_seconds": 0.7664494514465332
+    },
+    {
+      "id": 42,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 63,
+      "received": 1796959213.3863323,
+      "values": {
+        "temperature": 31.05945587,
+        "humidity": 55.71517944,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 63,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.02474353934014517,
+        "anomaly": true,
+        "inference_ms": 12.34609997482039,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.2985470294952393
+    },
+    {
+      "id": 42,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 63,
+      "received": 1796959213.3863323,
+      "values": {
+        "temperature": 31.05945587,
+        "humidity": 55.71517944,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 63,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.02474353934014517,
+        "anomaly": true,
+        "inference_ms": 12.34609997482039,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.8146123886108398
+    },
+    {
+      "id": 43,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 64,
+      "received": 1796959215.370304,
+      "values": {
+        "temperature": 31.06575012,
+        "humidity": 55.57107925,
+        "fan": true,
+        "boot": 4237220704,
+        "seq": 64,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.029309812673403712,
+        "anomaly": true,
+        "inference_ms": 9.696699999039993,
+        "threshold_alarm": false
+      },
+      "age_seconds": 0.33984947204589844
+    },
+    {
+      "id": 44,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 65,
+      "received": 1796959217.3844779,
+      "values": {
+        "temperature": 31.09035492,
+        "humidity": 55.47380447,
+        "fan": false,
+        "boot": 4237220704,
+        "seq": 65,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.029767183392120145,
+        "anomaly": true,
+        "inference_ms": 18.802600010531023,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.481720209121704
+    }
+  ],
+  "physical_fan_observation": {
+    "source": "user confirmation after the actual five-second ON/OFF test",
+    "answer": "Có quay rồi dừng"
+  },
+  "off_acknowledged": true,
+  "after": {
+    "device": "room-node-01",
+    "latest": {
+      "id": 44,
+      "device": "room-node-01",
+      "boot": 4237220704,
+      "seq": 65,
+      "received": 1796959217.3844779,
+      "values": {
+        "temperature": 31.09035492,
+        "humidity": 55.47380447,
+        "fan": false,
+        "boot": 4237220704,
+        "seq": 65,
+        "data_source": "hardware",
+        "ai_available": true,
+        "anomaly_score": -0.029767183392120145,
+        "anomaly": true,
+        "inference_ms": 18.802600010531023,
+        "threshold_alarm": false
+      },
+      "age_seconds": 1.4856290817260742
+    },
+    "stale": false,
+    "history": [
+      {
+        "received": 1796959131.3622866,
+        "values": {
+          "temperature": 29.9249649,
+          "humidity": 58.0622673,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 22,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.07930109678431285,
+          "anomaly": false,
+          "inference_ms": 9.80509998043999,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959133.3734593,
+        "values": {
+          "temperature": 29.97722626,
+          "humidity": 57.84778595,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 23,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.06825990094743495,
+          "anomaly": false,
+          "inference_ms": 11.52379999984987,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959135.3685787,
+        "values": {
+          "temperature": 30.00240326,
+          "humidity": 57.5720787,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 24,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.06461435617795874,
+          "anomaly": false,
+          "inference_ms": 45.07439999724738,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959137.3844478,
+        "values": {
+          "temperature": 30.02223969,
+          "humidity": 57.41348267,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 25,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.060175434696480234,
+          "anomaly": false,
+          "inference_ms": 5.634100001771003,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959139.3588052,
+        "values": {
+          "temperature": 30.04989624,
+          "humidity": 57.31363297,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 26,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.054711263989254744,
+          "anomaly": false,
+          "inference_ms": 9.866200009128079,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959141.3619893,
+        "values": {
+          "temperature": 30.0737381,
+          "humidity": 57.27968216,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 27,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.05310762096167143,
+          "anomaly": false,
+          "inference_ms": 30.12409998336807,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959143.3580816,
+        "values": {
+          "temperature": 30.08365631,
+          "humidity": 57.26299286,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 28,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.05190203734433907,
+          "anomaly": false,
+          "inference_ms": 9.725499985506758,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959145.3682814,
+        "values": {
+          "temperature": 30.13706207,
+          "humidity": 57.24315643,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 29,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.042135080752416676,
+          "anomaly": false,
+          "inference_ms": 16.79550000699237,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959147.3793216,
+        "values": {
+          "temperature": 30.15995026,
+          "humidity": 57.22436905,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 30,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.04160484030789269,
+          "anomaly": false,
+          "inference_ms": 6.595299986656755,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959149.3835006,
+        "values": {
+          "temperature": 30.19542694,
+          "humidity": 57.30295181,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 31,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.04078581403683268,
+          "anomaly": false,
+          "inference_ms": 16.584299999522045,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959151.3619447,
+        "values": {
+          "temperature": 30.19981384,
+          "humidity": 57.34224319,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 32,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.040038596524789694,
+          "anomaly": false,
+          "inference_ms": 5.716999992728233,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959153.3632689,
+        "values": {
+          "temperature": 30.2400589,
+          "humidity": 57.56244659,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 33,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.04067832836736396,
+          "anomaly": false,
+          "inference_ms": 7.46279998566024,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959155.3624847,
+        "values": {
+          "temperature": 30.2778244,
+          "humidity": 57.73124695,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 34,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.03339726257982323,
+          "anomaly": false,
+          "inference_ms": 38.91010000370443,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959157.3709514,
+        "values": {
+          "temperature": 30.29975891,
+          "humidity": 57.78112411,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 35,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.03077164214815642,
+          "anomaly": false,
+          "inference_ms": 9.352199995191768,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959159.3628783,
+        "values": {
+          "temperature": 30.33599854,
+          "humidity": 57.71570206,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 36,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.028043290370932006,
+          "anomaly": false,
+          "inference_ms": 8.104699983960018,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959161.3686557,
+        "values": {
+          "temperature": 30.35869598,
+          "humidity": 57.63921738,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 37,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.025384325536326857,
+          "anomaly": false,
+          "inference_ms": 9.982300020055845,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959163.3823488,
+        "values": {
+          "temperature": 30.40142059,
+          "humidity": 57.5422287,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 38,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.024605752303112793,
+          "anomaly": false,
+          "inference_ms": 7.499600003939122,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959165.3747184,
+        "values": {
+          "temperature": 30.43174744,
+          "humidity": 57.48376846,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 39,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.021653604640426094,
+          "anomaly": false,
+          "inference_ms": 23.488600010750815,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959167.3718517,
+        "values": {
+          "temperature": 30.47237396,
+          "humidity": 57.4131012,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 40,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.020444806877337185,
+          "anomaly": false,
+          "inference_ms": 29.22019999823533,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959169.3739364,
+        "values": {
+          "temperature": 30.48648834,
+          "humidity": 57.28578568,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 41,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.019945786089260786,
+          "anomaly": false,
+          "inference_ms": 7.882000005338341,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959171.3610573,
+        "values": {
+          "temperature": 30.51300049,
+          "humidity": 57.24010468,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 42,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.018247928243933176,
+          "anomaly": false,
+          "inference_ms": 17.11570000043139,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959173.370311,
+        "values": {
+          "temperature": 30.55706024,
+          "humidity": 57.06977844,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 43,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.017062163573613787,
+          "anomaly": false,
+          "inference_ms": 17.78379999450408,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959175.381902,
+        "values": {
+          "temperature": 30.56793213,
+          "humidity": 57.08990097,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 44,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.01564378501145003,
+          "anomaly": false,
+          "inference_ms": 22.10410000407137,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959177.3781412,
+        "values": {
+          "temperature": 30.59978485,
+          "humidity": 57.10382462,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 45,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.010579951452162395,
+          "anomaly": false,
+          "inference_ms": 8.870099991327152,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959179.3611958,
+        "values": {
+          "temperature": 30.63602448,
+          "humidity": 57.16352463,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 46,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.009688947148693505,
+          "anomaly": false,
+          "inference_ms": 34.96439999435097,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959181.3727934,
+        "values": {
+          "temperature": 30.66062927,
+          "humidity": 57.30514526,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 47,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.005879281770856282,
+          "anomaly": false,
+          "inference_ms": 17.81630000914447,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959183.3824565,
+        "values": {
+          "temperature": 30.67588806,
+          "humidity": 57.37915039,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 48,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.00595629772018369,
+          "anomaly": false,
+          "inference_ms": 15.64709999365732,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959185.361444,
+        "values": {
+          "temperature": 30.72052002,
+          "humidity": 57.24411011,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 49,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.005445727567936376,
+          "anomaly": false,
+          "inference_ms": 8.583300019381568,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959187.3750312,
+        "values": {
+          "temperature": 30.727005,
+          "humidity": 56.97984695,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 50,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.005104249720761511,
+          "anomaly": false,
+          "inference_ms": 17.484899988630787,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959189.3830864,
+        "values": {
+          "temperature": 30.76477051,
+          "humidity": 56.67457581,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 51,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": 0.001487961509582414,
+          "anomaly": false,
+          "inference_ms": 20.208600006299093,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959191.359703,
+        "values": {
+          "temperature": 30.79166412,
+          "humidity": 56.41765594,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 52,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.006535071799808834,
+          "anomaly": true,
+          "inference_ms": 14.168399997288361,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959193.3709545,
+        "values": {
+          "temperature": 30.80253601,
+          "humidity": 56.2707901,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 53,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.004018699496032174,
+          "anomaly": true,
+          "inference_ms": 41.81130000506528,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959195.3849523,
+        "values": {
+          "temperature": 30.84526062,
+          "humidity": 56.432724,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 54,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.006535071799808834,
+          "anomaly": true,
+          "inference_ms": 7.3262999940197915,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959197.358169,
+        "values": {
+          "temperature": 30.86452484,
+          "humidity": 56.54830933,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 55,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.005411532836390953,
+          "anomaly": true,
+          "inference_ms": 13.908299995819107,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959199.3726974,
+        "values": {
+          "temperature": 30.89103699,
+          "humidity": 56.47659302,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 56,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.011753192359969189,
+          "anomaly": true,
+          "inference_ms": 16.950599994743243,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959201.3846545,
+        "values": {
+          "temperature": 30.91869354,
+          "humidity": 56.42499924,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 57,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.01230389492891626,
+          "anomaly": true,
+          "inference_ms": 14.805199985858053,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959203.3603084,
+        "values": {
+          "temperature": 30.96179962,
+          "humidity": 56.28595352,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 58,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.009765291942279375,
+          "anomaly": true,
+          "inference_ms": 23.9000000001397,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959205.367755,
+        "values": {
+          "temperature": 30.97343445,
+          "humidity": 56.18171692,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 59,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.012376738045662639,
+          "anomaly": true,
+          "inference_ms": 4.867499985266477,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959207.3659382,
+        "values": {
+          "temperature": 30.99861145,
+          "humidity": 56.06060028,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 60,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.013051013926608457,
+          "anomaly": true,
+          "inference_ms": 8.89850000385195,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959209.3773656,
+        "values": {
+          "temperature": 30.98983765,
+          "humidity": 55.89742661,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 61,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.01649881756707461,
+          "anomaly": true,
+          "inference_ms": 17.086099978769198,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959211.3579898,
+        "values": {
+          "temperature": 31.03065491,
+          "humidity": 55.8052063,
+          "fan": true,
+          "boot": 4237220704,
+          "seq": 62,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.022876552409121453,
+          "anomaly": true,
+          "inference_ms": 14.849400002276525,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959213.3863323,
+        "values": {
+          "temperature": 31.05945587,
+          "humidity": 55.71517944,
+          "fan": true,
+          "boot": 4237220704,
+          "seq": 63,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.02474353934014517,
+          "anomaly": true,
+          "inference_ms": 12.34609997482039,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959215.370304,
+        "values": {
+          "temperature": 31.06575012,
+          "humidity": 55.57107925,
+          "fan": true,
+          "boot": 4237220704,
+          "seq": 64,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.029309812673403712,
+          "anomaly": true,
+          "inference_ms": 9.696699999039993,
+          "threshold_alarm": false
+        }
+      },
+      {
+        "received": 1796959217.3844779,
+        "values": {
+          "temperature": 31.09035492,
+          "humidity": 55.47380447,
+          "fan": false,
+          "boot": 4237220704,
+          "seq": 65,
+          "data_source": "hardware",
+          "ai_available": true,
+          "anomaly_score": -0.029767183392120145,
+          "anomaly": true,
+          "inference_ms": 18.802600010531023,
+          "threshold_alarm": false
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": 5,
+        "ts": 1796959216.2908237,
+        "device": "room-node-01",
+        "kind": "command_applied",
+        "detail": "2"
+      },
+      {
+        "id": 4,
+        "ts": 1796959216.230143,
+        "device": "room-node-01",
+        "kind": "command_pending",
+        "detail": "2"
+      },
+      {
+        "id": 3,
+        "ts": 1796959210.9503348,
+        "device": "room-node-01",
+        "kind": "command_applied",
+        "detail": "1"
+      },
+      {
+        "id": 2,
+        "ts": 1796959210.9043214,
+        "device": "room-node-01",
+        "kind": "command_pending",
+        "detail": "1"
+      },
+      {
+        "id": 1,
+        "ts": 1796959191.3748264,
+        "device": "room-node-01",
+        "kind": "ai_anomaly_raised",
+        "detail": "{\"temperature\": 30.79166412, \"humidity\": 56.41765594, \"fan\": false, \"boot\": 4237220704, \"seq\": 52, \"data_source\": \"hardware\", \"ai_available\": true, \"anomaly_score\": -0.006535071799808834, \"anomaly\": true, \"inference_ms\": 14.168399997288361, \"threshold_alarm\": false}"
+      }
+    ],
+    "commands": [
+      {
+        "id": 2,
+        "created": 1796959216.2291403,
+        "expires": 1796959221.2291403,
+        "device": "room-node-01",
+        "value": 0,
+        "status": "applied",
+        "rpc_key": null,
+        "rpc_id": null,
+        "sent": 1796959216.2601476,
+        "detail": "Device ACK"
+      },
+      {
+        "id": 1,
+        "created": 1796959210.9043214,
+        "expires": 1796959215.9043214,
+        "device": "room-node-01",
+        "value": 1,
+        "status": "applied",
+        "rpc_key": null,
+        "rpc_id": null,
+        "sent": 1796959210.919324,
+        "detail": "Device ACK"
+      }
+    ],
+    "outbox_count": 44
+  },
+  "checked_at": "2026-12-11T10:21:35.121482+07:00",
+  "serial_port": "COM11",
+  "device_mac": "a4:cb:8f:f1:f6:20",
+  "firmware_environment": "standalone",
+  "firmware_bin_sha256": "1151624a847bceedee08c3d39c96a3a1bced217094fc020ad59199a93b3029b1",
+  "scope_limits": [
+    "One physical ON/OFF cycle; request-to-result timing includes HTTP and polling, not a repeated latency benchmark.",
+    "Cloud disabled in this run; no claim of physical CoreIOT RPC verification.",
+    "No reference instrument comparison, power measurement, or long-duration stability test.",
+    "No physical test of fan lease expiry, USB reconnection, or onboard AP web control in this run."
+  ],
+  "sample_capture": {
+    "samples": 16,
+    "all_hardware": true,
+    "boot_ids": [
+      4237220704
+    ],
+    "first_seq": 85,
+    "last_seq": 100,
+    "temperature_range_c": [
+      31.35948181,
+      31.4994812
+    ],
+    "humidity_range_percent": [
+      54.39071655,
+      55.18369675
+    ]
+  },
+  "serial_log_format": {
+    "normalization": "CRCRLF and CRLF converted to LF for version control; telemetry contents unchanged",
+    "original_capture_sha256": "569822dc17b02d95ddcf2ed783ffcc8a53d31139386c9355c1fd8f59808c3f26"
+  }
+}
